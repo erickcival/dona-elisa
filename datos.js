@@ -1,1 +1,1 @@
-window.VENTA={"num": "525579633653", "url": "https://erickcival.github.io/dona-elisa/", "moneda": "USD", "hoja": "", "items": {}};
+window.VENTA={"num": "525579633653", "url": "https://erickcival.github.io/dona-elisa/", "moneda": "USD", "contactos": [{"nombre": "Erick", "tel": "+52 55 2422 9718", "num": "525524229718"}, {"nombre": "Katherine", "tel": "+52 55 7963 3653", "num": "525579633653"}], "hoja": "", "items": {}};

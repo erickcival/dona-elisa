@@ -22,6 +22,28 @@
   const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
   leer();
 
+  // ---- elegir a quién escribir (varios contactos de WhatsApp) ----
+  const CONTACTOS = V.contactos || [];
+  if (CONTACTOS.length > 1) {
+    const el = document.createElement("dialog");
+    el.className = "elige";
+    el.setAttribute("aria-label", "Elegir contacto de WhatsApp");
+    document.body.appendChild(el);
+    el.addEventListener("click", (e) => { if (e.target === el) el.close(); });
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest && e.target.closest('a[href^="https://wa.me/"]');
+      if (!a || a.closest(".elige")) return;
+      e.preventDefault();
+      const href = a.href;
+      el.innerHTML = `<h2>¿A quién le escribes?</h2><p>Cualquiera de los dos te atiende por WhatsApp.</p>` +
+        CONTACTOS.map((c) => `<a class="btn" target="_blank" rel="noopener" href="${esc(href.replace(/wa\.me\/\d+/, "wa.me/" + c.num))}">${WA_SVG} ${esc(c.nombre)} <small>${esc(c.tel)}</small></a>`).join("") +
+        `<button type="button" class="cerrar">Cancelar</button>`;
+      el.querySelector(".cerrar").onclick = () => el.close();
+      el.querySelectorAll("a").forEach((x) => x.addEventListener("click", () => setTimeout(() => el.close(), 50)));
+      el.showModal();
+    }, true);
+  }
+
   // ---- UI fija ----
   const enArticulo = !!document.querySelector(".barra");
   const pill = document.createElement("button");

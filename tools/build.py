@@ -244,6 +244,11 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);f
 @media(min-width:700px){.carro.abajo{left:auto;right:16px}}
 dialog.dlg{border:0;border-radius:16px;padding:0;width:min(520px,calc(100% - 24px));max-height:85vh;background:var(--card);color:var(--ink)}
 dialog.dlg::backdrop{background:rgba(0,0,0,.5)}
+dialog.elige{border:0;border-radius:16px;padding:20px;width:min(380px,calc(100% - 32px));background:var(--card);color:var(--ink)}
+dialog.elige::backdrop{background:rgba(0,0,0,.5)}
+.elige h2{margin:0 0 4px;font-size:19px}.elige p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.elige .btn{width:100%;margin:0 0 10px;justify-content:space-between}.elige .btn small{font-weight:500;opacity:.9}
+.elige .cerrar{font:inherit;width:100%;border:0;background:none;color:var(--muted);padding:8px;cursor:pointer}
 .dlg header{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
 .dlg header h2{margin:0;font-size:22px}.dlg .x{font:inherit;font-size:22px;background:none;border:0;color:var(--muted);cursor:pointer}
 .dlg ul{list-style:none;margin:0;padding:6px 18px;overflow:auto;max-height:50vh}
@@ -299,9 +304,28 @@ def wa_general(cfg):
     return f"https://wa.me/{num}?text={urllib.parse.quote(txt)}" if num else None
 
 
+def bonito(tel):
+    num = re.sub(r"\D", "", tel)
+    return f"+52 {num[2:4]} {num[4:8]} {num[8:]}" if num.startswith("52") and len(num) == 12 else tel
+
+
 def wa_bonito(cfg):
-    num = re.sub(r"\D", "", cfg.get("whatsapp", ""))
-    return f"{num[2:4]} {num[4:8]} {num[8:]}" if num.startswith("52") and len(num) == 12 else cfg.get("whatsapp", "")
+    return bonito(cfg.get("whatsapp", ""))
+
+
+def contactos(cfg):
+    """Lista [(nombre, número bonito, número solo dígitos)]; el comprador elige a quién escribir."""
+    cs = cfg.get("contactos") or [{"nombre": "", "whatsapp": cfg.get("whatsapp", "")}]
+    return [(c["nombre"], bonito(c["whatsapp"]), re.sub(r"\D", "", c["whatsapp"])) for c in cs if c.get("whatsapp")]
+
+
+def contactos_html(cfg, sep=" · "):
+    return sep.join(f'<a href="https://wa.me/{n}">{esc(nom)} {esc(b)}</a>' if nom else f'<a href="https://wa.me/{n}">{esc(b)}</a>'
+                    for nom, b, n in contactos(cfg))
+
+
+def contactos_txt(cfg):
+    return " o ".join(f"{nom} ({b})" if nom else b for nom, b, _ in contactos(cfg))
 
 
 def boton(cfg, a):
@@ -385,13 +409,13 @@ def pagina_inicio(cfg, items):
     return head(cfg, cfg["titulo"], f"{disp} artículos a la venta por mudanza. Fotos, medidas y precios.",
                 f"{cfg['url']}img/{portada['_img'][0]}.jpg" if portada else None, cfg["url"], "") + f"""
 <div class="wrap"><header class="hero"><h1>{esc(cfg['titulo'])}</h1>
-<p>Me mudo y todo esto busca nuevo hogar. Toca un artículo para ver más fotos y medidas. ¿Te interesa una sola cosa? Usa «Lo quiero». ¿Varias? Agrégalas al carrito y mándame la lista completa por WhatsApp.</p>
+<p>Me mudo y todo esto busca nuevo hogar. Toca un artículo para ver más fotos y medidas. ¿Te interesa una sola cosa? Usa «Lo quiero». ¿Varias? Agrégalas al carrito y mándanos la lista completa por WhatsApp.</p>
 <div class="meta">{meta_pills(cfg)}<span class="pill">📦 <span id="ndisp">{disp}</span> disponibles</span></div>
 <a class="pdfbtn" id="pdflink" href="{cfg['_pdf']}" download="Venta por mudanza - catalogo.pdf">📄 Descargar catálogo en PDF</a></header>
 <div class="barrabusca"><label class="busca"><span aria-hidden="true">🔍</span><input type="search" id="q" placeholder="Buscar: sofá, lámpara, ganchos…" autocomplete="off" aria-label="Buscar artículos"><button type="button" id="qx" aria-label="Borrar búsqueda" hidden>×</button></label>
 <nav class="filtros" aria-label="Categorías">{botones}<label class="toggle"><input type="checkbox" id="ov"> Ocultar vendidos</label></nav></div>
 <main class="grid" id="grid">{''.join(cards)}<p class="sinres" id="sinres" hidden>No encontré nada con esa búsqueda. Prueba otra palabra o escríbeme por WhatsApp.</p></main>
-<footer>¿Dudas o quieres ver algo en persona? Escríbeme por WhatsApp al {esc(wa_bonito(cfg))}. · Descarga el <a href="{cfg['_pdf']}" download="Venta por mudanza - catalogo.pdf">catálogo en PDF</a> para compartirlo.</footer></div>
+<footer>¿Dudas o quieres ver algo en persona? Escríbenos por WhatsApp: {contactos_html(cfg)}. · Descarga el <a href="{cfg['_pdf']}" download="Venta por mudanza - catalogo.pdf">catálogo en PDF</a> para compartirlo.</footer></div>
 {f'<a class="fab" id="fab" href="{esc(wa_general(cfg))}" target="_blank" rel="noopener">{WA_ICON} WhatsApp</a>' if wa_general(cfg) else ''}
 {scripts("")}<script>
 const g=document.getElementById('grid'),bs=document.querySelectorAll('.filtros button');
@@ -486,7 +510,7 @@ def pdf_html(cfg, items):
 <div class="txt"><div><h1 class="serif">{esc(cfg['titulo'])}</h1>
 <p>Me mudo y todo esto busca nuevo hogar: muebles de sala, comedor, habitación y más, en muy buen estado.</p>
 <p>Este catálogo trae fotos, medidas y precios. <b>En la página web siempre está lo más actualizado</b>, incluyendo lo que ya se vendió.</p>
-<div class="chips">{chips}</div>{f'<div class="wa">WhatsApp: <a href="{esc(wa_general(cfg))}"><b>{esc(wa_bonito(cfg))}</b></a></div>' if cfg.get("whatsapp") else ""}</div>
+<div class="chips">{chips}</div>{f'<div class="wa">WhatsApp: <b>{contactos_html(cfg)}</b></div>' if cfg.get("whatsapp") else ""}</div>
 <div class="qr"><a href="{esc(cfg['url'])}">{qr_svg(cfg['url'])}</a>Escanea el código o toca el botón<a class="visitar" href="{esc(cfg['url'])}">Visitar página web</a></div></div></section>"""]
 
     filas = [
@@ -514,7 +538,7 @@ def pdf_html(cfg, items):
             bloques.append(f"""<div class="it {esc(a.get('estado',''))}">{ph}{sello(a)}<div class="info">
 <span class="cat">{esc(a['categoria'])}</span><h3 class="serif"><a href="{esc(cfg['url'] + 'a/' + a['slug'] + '/')}">{esc(a['titulo'])}</a></h3>{pr}
 <p>{esc(a.get('descripcion'))}</p>{f'<ul>{det}</ul>' if det else ''}
-<a class="pie" href="{esc(cfg['url'] + 'a/' + a['slug'] + '/')}">{qr_svg(cfg['url'] + 'a/' + a['slug'] + '/')}<span>Escanea o toca para ver todas las fotos y escribirme por WhatsApp{(" al " + esc(wa_bonito(cfg))) if cfg.get("whatsapp") else ""}</span></a></div></div>""")
+<a class="pie" href="{esc(cfg['url'] + 'a/' + a['slug'] + '/')}">{qr_svg(cfg['url'] + 'a/' + a['slug'] + '/')}<span>Escanea o toca para ver todas las fotos y escribirnos por WhatsApp: {esc(contactos_txt(cfg))}</span></a></div></div>""")
         pags.append(f'<section class="pag"><div class="items">{"".join(bloques)}</div><span class="npag">{esc(cfg["titulo"])} · {k // 2 + base}</span></section>')
 
     return f"""<!doctype html><html lang="es"><head><meta charset="utf-8">{FONTS}<style>{PDF_CSS}</style></head><body>{''.join(pags)}</body></html>"""
@@ -613,6 +637,7 @@ def main():
          "articulos": [{k: a[k] for k in PUBLICOS if k in a} for a in items]},
         ensure_ascii=False, indent=1))
     datos = {"num": re.sub(r"\D", "", cfg.get("whatsapp", "")), "url": cfg["url"], "moneda": cfg["moneda"],
+             "contactos": [{"nombre": nom, "tel": b, "num": n} for nom, b, n in contactos(cfg)],
              "hoja": cfg.get("hoja_csv", ""),
              "items": {a["slug"]: {"t": a["titulo"], "p": a.get("precio"), "img": a["_img"][0] if a["_img"] else None,
                                    "max": a.get("unidades", 1) if a.get("por_unidad") else 1}

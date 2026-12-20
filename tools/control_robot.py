@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Robot del centro de control (corre en GitHub Actions al abrir un issue "[control] ...").
 
-Lee el bloque ```json``` del issue: {"estados": {slug: estado}, "precios": {slug: precio|null}}
-y actualiza estado.json y precios.json. Escribe un resumen en $RESUMEN para comentarlo en el issue.
+Lee el bloque ```json``` del issue: {"estados": {slug: estado}, "precios": {slug: precio|null},
+"compradores": {slug: {"t": milisegundos, "c": "texto cifrado"}}} y actualiza estado.json, precios.json y
+compradores.json. Los compradores llegan cifrados desde el teléfono (AES-GCM): el robot no puede leerlos,
+solo guarda el más reciente de cada artículo. Escribe un resumen en $RESUMEN para comentarlo en el issue.
 Nunca ejecuta nada del texto del issue: solo lo parsea como JSON y valida cada valor.
 """
 import json, os, re, sys
@@ -61,9 +63,26 @@ for slug, p in (cambios.get("precios") or {}).items():
     precios[slug] = int(p) if p == int(p) else p
     hechos.append(f"- {cat[slug]['titulo']}: precio **{fmt(p)}**")
 
+comp = json.loads(Path("compradores.json").read_text()) if Path("compradores.json").exists() else {}
+n_comp = 0
+for slug, r in (cambios.get("compradores") or {}).items():
+    if slug not in cat:
+        avisos.append(f"- `{slug}`: ese artículo no existe"); continue
+    try:
+        t, c = int(r["t"]), str(r["c"])
+        assert 0 < t and 0 < len(c) <= 20000 and re.fullmatch(r"[A-Za-z0-9+/=_-]+", c)
+    except Exception:
+        avisos.append(f"- {cat[slug]['titulo']}: datos de comprador no válidos"); continue
+    if t >= int((comp.get(slug) or {}).get("t", 0)):
+        comp[slug] = {"t": t, "c": c}
+    n_comp += 1
+if n_comp:
+    hechos.append(f"- Compradores actualizados en {n_comp} artículo(s) (cifrados 🔒)")
+
 est["estados"] = dict(sorted(est["estados"].items()))
 Path("estado.json").write_text(json.dumps(est, ensure_ascii=False, indent=2) + "\n")
 Path("precios.json").write_text(json.dumps(dict(sorted(precios.items())), ensure_ascii=False, indent=2) + "\n")
+Path("compradores.json").write_text(json.dumps(dict(sorted(comp.items())), indent=1) + "\n")
 
 txt = "✅ Cambios aplicados. La página se actualiza en ~1 minuto y el PDF en ~2.\n\n" + "\n".join(hechos or ["(ninguno)"])
 if avisos:

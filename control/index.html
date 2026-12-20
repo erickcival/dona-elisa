@@ -86,6 +86,7 @@ dialog .acc{flex-direction:column}
   const SITIO = new URL("../", location.href).href;
   const ESTADOS = [["disponible", "Disponible"], ["apartado", "Apartado"], ["vendido", "Vendido"], ["pausado", "Pausa"]];
   const K_PEND = "elisa-pendientes", K_COMP = "elisa-compradores";   // distinto a la otra venta (mismo dominio)
+  const K_COMPT = "elisa-compradores-t", K_CLAVE = "elisa-clave";
 
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -96,15 +97,61 @@ dialog .acc{flex-direction:column}
   const guarda = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
   let CAT = [], EST = {}, PRE = {};                 // lo publicado
-  let PEND = lee(K_PEND, { estados: {}, precios: {}, enviado: 0 });   // cambios por guardar
-  let COMP = lee(K_COMP, {});                       // compradores: solo en este teléfono
+  let PEND = lee(K_PEND, { estados: {}, precios: {}, compradores: {}, enviado: 0 });   // cambios por guardar
+  PEND.compradores = PEND.compradores || {};
+  let COMP = lee(K_COMP, {});                       // compradores (copia local, descifrada)
+  let COMP_T = lee(K_COMPT, {});                    // cuándo se editó cada lista de compradores
+  let CLAVE = null;                                 // clave AES del link especial: sin ella, compradores solo locales
+
+  // ---------- compradores cifrados (se comparten entre teléfonos con el link especial #k=...) ----------
+  const aB64 = (u8) => { let t = ""; u8.forEach((b) => (t += String.fromCharCode(b))); return btoa(t); };
+  const deB64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+  async function iniciarClave() {
+    const m = location.hash.match(/[#&]k=([A-Za-z0-9_-]{43})/);
+    if (m) { guarda(K_CLAVE, m[1]); history.replaceState(null, "", location.pathname + location.search); }
+    const raw = lee(K_CLAVE, null);
+    if (!raw || !(window.crypto && crypto.subtle)) return;
+    try { CLAVE = await crypto.subtle.importKey("raw", deB64(raw + "="), "AES-GCM", false, ["encrypt", "decrypt"]); } catch (e) { CLAVE = null; }
+  }
+  async function cifrar(obj) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, CLAVE, new TextEncoder().encode(JSON.stringify(obj))));
+    const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
+    return aB64(out);
+  }
+  async function descifrar(c) {
+    const b = deB64(c);
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, CLAVE, b.slice(12));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+  // trae lo que guardó el otro teléfono (si es más nuevo y aquí no hay cambios sin enviar)
+  async function sincronizar(rem) {
+    let ilegibles = 0;
+    for (const [k, r] of Object.entries(rem || {})) {
+      const p = PEND.compradores[k];
+      if (p && +r.t >= +p.t) delete PEND.compradores[k];
+      if (PEND.compradores[k] || +r.t <= +(COMP_T[k] || 0)) continue;
+      if (!CLAVE) { ilegibles++; continue; }
+      try { const vs = await descifrar(r.c); if (vs.length) COMP[k] = vs; else delete COMP[k]; COMP_T[k] = +r.t; }
+      catch (e) { ilegibles++; }
+    }
+    guarda(K_COMP, COMP); guarda(K_COMPT, COMP_T); guarda(K_PEND, PEND);
+    return ilegibles;
+  }
+  let ILEGIBLES = 0;
+  async function guardarComp(slug, vs) {
+    if (vs.length) COMP[slug] = vs; else delete COMP[slug];
+    const t = Date.now(); COMP_T[slug] = t;
+    guarda(K_COMP, COMP); guarda(K_COMPT, COMP_T);
+    if (CLAVE) { PEND.compradores[slug] = { t, c: await cifrar(vs) }; guarda(K_PEND, PEND); }
+  }
   let filtro = "todos", busca = "", abierto = null, sondeo = null;
 
   const pubEstado = (k) => EST[k] || "disponible";
   const pubPrecio = (a) => (PRE[a.slug] != null ? PRE[a.slug] : a.precio_lista ?? a.precio);
   const estadoDe = (k) => PEND.estados[k] || pubEstado(k);
   const precioDe = (a) => (a.slug in PEND.precios ? PEND.precios[a.slug] ?? a.precio_lista : pubPrecio(a));
-  const nPend = () => Object.keys(PEND.estados).length + Object.keys(PEND.precios).length;
+  const nPend = () => Object.keys(PEND.estados).length + Object.keys(PEND.precios).length + Object.keys(PEND.compradores).length;
 
   function toast(msg, err) {
     const t = $("#toast"); t.textContent = msg; t.className = "toast" + (err ? " err" : ""); t.hidden = false;
@@ -114,9 +161,10 @@ dialog .acc{flex-direction:column}
   async function cargar() {
     const t = Date.now();
     const j = (f) => fetch(SITIO + f + "?t=" + t, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    const [cat, est, pre] = await Promise.all([j("catalogo.json"), j("estado.json"), j("precios.json")]);
+    const [cat, est, pre, comp] = await Promise.all([j("catalogo.json"), j("estado.json"), j("precios.json"), j("compradores.json")]);
     if (!cat) throw new Error("sin catálogo");
     CAT = cat.articulos; EST = (est && est.estados) || {}; PRE = pre || {};
+    ILEGIBLES = await sincronizar(comp);
     limpiarAplicados();
   }
 
@@ -160,7 +208,9 @@ dialog .acc{flex-direction:column}
         <input type="search" id="q" placeholder="Buscar artículo o comprador" value="${esc(busca)}">
       </div></header>
       <main class="wrap"><ul class="lista">${lista.map(fila).join("") || `<li class="vacio">Nada por aquí.</li>`}</ul>
-      <p class="nota">Para guardar cambios necesitas tener tu sesión de GitHub abierta en este teléfono. Los compradores se guardan solo en este teléfono (son privados).</p></main>`;
+      <p class="nota">Para guardar cambios necesitas tener tu sesión de GitHub abierta en este teléfono. ${CLAVE
+        ? "🔒 Los compradores se comparten cifrados: solo los ve quien abrió el link especial del control."
+        : "⚠️ Este teléfono no tiene el link especial: los compradores se quedan solo aquí" + (ILEGIBLES ? ` y hay ${ILEGIBLES} artículo(s) con compradores que no puedes ver` : "") + ". Pide el link especial y ábrelo una vez."}</p></main>`;
     $("#app").querySelectorAll(".chips button").forEach((b) => (b.onclick = () => { filtro = b.dataset.f; pintar(); }));
     const qi = $("#q");
     qi.oninput = () => { busca = qi.value; const pos = qi.selectionStart; pintar(); const n = $("#q"); n.focus(); n.setSelectionRange(pos, pos); };
@@ -169,7 +219,7 @@ dialog .acc{flex-direction:column}
     pintarBarra();
   }
 
-  const esPend = (k) => k in PEND.estados || k in PEND.precios;
+  const esPend = (k) => k in PEND.estados || k in PEND.precios || k in PEND.compradores;
 
   function fila(a) {
     const e = estadoDe(a.slug), p = precioDe(a);
@@ -192,7 +242,7 @@ dialog .acc{flex-direction:column}
     return `<div class="det" data-i="${i}">
       <label class="campo">Comprador<input name="comprador" value="${esc(v.comprador)}" placeholder="Nombre" autocomplete="off"></label>
       <div class="dos">
-        <label class="campo">Teléfono<input type="tel" name="telefono" value="${esc(v.telefono)}" placeholder="55 1234 5678"></label>
+        <label class="campo">Teléfono<input type="tel" name="telefono" value="${esc(v.telefono)}" placeholder="0414 123 4567"></label>
         <label class="campo">Precio vendido<input type="number" inputmode="numeric" name="precio" value="${esc(v.precio ?? precioDe(a) ?? "")}"></label>
       </div>
       <div class="dos">
@@ -207,7 +257,9 @@ dialog .acc{flex-direction:column}
       </div>
     </div>`;
   }
-  const waNum = (t) => { const d = String(t).replace(/\D/g, ""); return d.length === 10 ? "52" + d : d; };
+  // 0414 1234567 / 414 1234567 → Venezuela (58); otros 10 dígitos → México (52); con código de país se deja igual
+  const waNum = (t) => { const d = String(t).replace(/\D/g, "");
+    return d.length === 11 && d[0] === "0" ? "58" + d.slice(1) : d.length === 10 && d[0] === "4" ? "58" + d : d.length === 10 ? "52" + d : d; };
 
   function detalle(a) {
     const vs = COMP[a.slug] && COMP[a.slug].length ? COMP[a.slug] : [{}];
@@ -246,14 +298,16 @@ dialog .acc{flex-direction:column}
     };
     li.querySelector("[data-mas]").onclick = () => { abierto = abierto === slug ? null : slug; pintar(); };
     const g = li.querySelector("[data-gcomp]");
-    if (g) g.onclick = () => { const vs = leerForms(li); if (vs.length) COMP[slug] = vs; else delete COMP[slug]; guarda(K_COMP, COMP); abierto = null; pintar(); toast("✓ Comprador guardado en este teléfono."); };
+    if (g) g.onclick = async () => {
+      await guardarComp(slug, leerForms(li)); abierto = null; pintar();
+      toast(CLAVE ? "✓ Comprador guardado. Toca «Guardar en GitHub» para compartirlo." : "✓ Comprador guardado solo en este teléfono.");
+    };
     const o = li.querySelector("[data-otro]");
     if (o) o.onclick = () => { COMP[slug] = [...leerForms(li), {}]; pintar(); };
     li.querySelectorAll("[data-quitar]").forEach((b) => (b.onclick = () => {
       if (!confirm("¿Quitar este comprador?")) return;
       const vs = leerForms(li); vs.splice(+b.dataset.quitar, 1);
-      if (vs.length) COMP[slug] = vs; else delete COMP[slug];
-      guarda(K_COMP, COMP); pintar();
+      guardarComp(slug, vs).then(pintar);
     }));
   }
 
@@ -265,7 +319,7 @@ dialog .acc{flex-direction:column}
     b.innerHTML = `<div class="wrap"><button class="b azul" id="g">Guardar ${n} ${n === 1 ? "cambio" : "cambios"} en GitHub</button><button class="b" id="d">Descartar</button></div>
       ${PEND.enviado ? `<div class="wrap espera">⏳ Esperando que GitHub lo aplique… (si no tocaste “Create”/“Submit” en GitHub, vuelve a guardar)</div>` : ""}`;
     $("#g").onclick = enviar;
-    $("#d").onclick = () => { if (confirm("¿Descartar los cambios sin guardar?")) { PEND = { estados: {}, precios: {}, enviado: 0 }; guarda(K_PEND, PEND); pintar(); } };
+    $("#d").onclick = () => { if (confirm("¿Descartar los cambios sin guardar?")) { PEND = { estados: {}, precios: {}, compradores: {}, enviado: 0 }; guarda(K_PEND, PEND); pintar(); } };
   }
 
   function enviar() {
@@ -273,8 +327,9 @@ dialog .acc{flex-direction:column}
     const lineas = [
       ...Object.entries(PEND.estados).map(([k, e]) => `- ${t(k)} → **${nombreE(e)}**`),
       ...Object.entries(PEND.precios).map(([k, p]) => `- ${t(k)} → precio **${p == null ? "original" : fmt(p)}**`),
+      ...Object.keys(PEND.compradores).map((k) => `- ${t(k)} → **comprador** actualizado 🔒`),
     ];
-    const datos = { estados: PEND.estados, precios: PEND.precios };
+    const datos = { estados: PEND.estados, precios: PEND.precios, compradores: PEND.compradores };
     const resumen = lineas.map((l) => l.replace(/\*\*/g, "").replace(/^- /, "")).slice(0, 3).join(", ");
     const titulo = `[control] ${resumen}${lineas.length > 3 ? ` y ${lineas.length - 3} más` : ""}`.slice(0, 200);
     const cuerpo = `Cambios desde el centro de control:\n\n${lineas.join("\n")}\n\n👉 Solo toca el botón verde **Create** / **Submit new issue**. El robot lo aplica en ~1 minuto.\n\n\`\`\`json\n${JSON.stringify(datos)}\n\`\`\`\n`;
@@ -343,19 +398,26 @@ dialog .acc{flex-direction:column}
       <button class="b" id="m-csv">Descargar ventas (Excel)</button>
       <button class="b" id="m-bak">Respaldar compradores en GitHub (privado)</button>
       <button class="b" id="m-res">Restaurar compradores de un respaldo</button>
+      ${CLAVE ? `<button class="b" id="m-link">Copiar link especial (para otro teléfono)</button>` : ""}
       <button class="b" id="m-rel">Recargar</button>
       <button class="b prim" id="m-x">Cerrar</button></div>
-      <p class="nota">Los compradores viven solo en este teléfono. Respáldalos de vez en cuando: queda en tu repositorio privado de GitHub.</p>`;
+      <p class="nota">${CLAVE ? "Los compradores se comparten cifrados entre los teléfonos que abrieron el link especial. Mándalo solo a quien deba verlos." : "Los compradores viven solo en este teléfono. Respáldalos de vez en cuando: queda en tu repositorio privado de GitHub."}</p>`;
     d.showModal();
     $("#m-x").onclick = () => d.close();
     $("#m-csv").onclick = () => { exportarCSV(); d.close(); };
     $("#m-bak").onclick = () => { respaldar(); d.close(); };
     $("#m-res").onclick = () => { d.close(); restaurar(); };
     $("#m-rel").onclick = async () => { d.close(); await cargar(); pintar(); };
+    if ($("#m-link")) $("#m-link").onclick = async () => {
+      const u = location.origin + location.pathname + "#k=" + lee(K_CLAVE, "");
+      try { await navigator.clipboard.writeText(u); toast("✓ Link especial copiado. Mándalo solo a quien deba ver los compradores."); }
+      catch (e) { prompt("Copia este link:", u); }
+      d.close();
+    };
     d.onclick = (ev) => { if (ev.target === d) d.close(); };
   }
 
-  cargar().then(() => { pintar(); if (PEND.enviado && nPend()) vigilar(); })
+  iniciarClave().then(cargar).then(() => { pintar(); if (PEND.enviado && nPend()) vigilar(); })
     .catch(() => ($("#app").innerHTML = `<div class="wrap vacio">No se pudo cargar. Revisa tu internet.<br><br><button class="b" onclick="location.reload()">Reintentar</button></div>`));
   // al volver de GitHub, revisar de inmediato
   document.addEventListener("visibilitychange", async () => {

@@ -9,7 +9,17 @@
   "moneda": "USD",
   "pagos": "Efectivo en dólares, Zelle o Binance (USDT)",
   "nota_precios": "Precios negociables",
-  "hoja_csv": ""
+  "hoja_csv": "",
+  "contactos": [
+   {
+    "nombre": "Erick",
+    "whatsapp": "+52 55 2422 9718"
+   },
+   {
+    "nombre": "Katherine",
+    "whatsapp": "+52 55 7963 3653"
+   }
+  ]
  },
  "categorias": [
   "Sala",

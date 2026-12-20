@@ -34,7 +34,7 @@ jobs:
         run: |
           git config user.name "venta-bot"
           git config user.email "venta-bot@users.noreply.github.com"
-          git add estado.json precios.json
+          git add estado.json precios.json compradores.json
           git diff --cached --quiet || git commit -q -m "Control #$N"
           for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
           gh issue close "$N" -R "$GITHUB_REPOSITORY" -c "$(cat $RESUMEN)"

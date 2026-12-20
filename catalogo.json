@@ -1,0 +1,32 @@
+{
+ "config": {
+  "titulo": "Venta por mudanza",
+  "url": "https://erickcival.github.io/dona-elisa/",
+  "whatsapp": "+52 55 7963 3653",
+  "zona": "Valle Arriba, Caracas",
+  "fecha_limite": "",
+  "entrega": "Recolección en Valle Arriba, Caracas",
+  "moneda": "USD",
+  "pagos": "Efectivo en dólares, Zelle o Binance (USDT)",
+  "nota_precios": "Precios negociables",
+  "hoja_csv": ""
+ },
+ "categorias": [
+  "Sala",
+  "Comedor",
+  "Habitación",
+  "Hogar",
+  "Plantas",
+  "Electrónica",
+  "Electrodomésticos",
+  "Cocina",
+  "Oficina",
+  "Terraza",
+  "Bodega",
+  "Deporte",
+  "Juegos",
+  "Libros",
+  "Otros"
+ ],
+ "articulos": []
+}

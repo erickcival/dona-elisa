@@ -1,0 +1,1 @@
+window.VENTA={"num": "525579633653", "url": "https://erickcival.github.io/dona-elisa/", "moneda": "USD", "hoja": "", "items": {}};

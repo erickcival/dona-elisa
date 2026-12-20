@@ -46,7 +46,7 @@ jobs:
         run: |
           git pull -q --rebase
           python tools/build.py --ci . --forzar
-          git add catalogo.pdf pdf.json
+          git add pdf.json; [ -f catalogo.pdf ] && git add catalogo.pdf || true
           git diff --cached --quiet && exit 0
           git commit -q -m "PDF regenerado"
           for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done

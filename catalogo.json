@@ -26,6 +26,7 @@
   "Comedor",
   "Habitación",
   "Hogar",
+  "Arte",
   "Plantas",
   "Electrónica",
   "Electrodomésticos",
@@ -38,5 +39,374 @@
   "Libros",
   "Otros"
  ],
- "articulos": []
+ "articulos": [
+  {
+   "slug": "sillones-giratorios",
+   "titulo": "Sillón giratorio tapizado",
+   "categoria": "Sala",
+   "precio": 60,
+   "precio_lista": 60,
+   "por_unidad": true,
+   "unidades": 2,
+   "descripcion": "Sillones tipo butaca giratorios, tapizados en tela verde claro con relieve. Hay 2 y se venden por separado.",
+   "detalles": [
+    "2 piezas, se venden por separado",
+    "Precio por sillón"
+   ],
+   "_img": [
+    "sillones-giratorios-1"
+   ]
+  },
+  {
+   "slug": "comedor-extensible",
+   "titulo": "Comedor extensible de madera con vidrio y sillas",
+   "categoria": "Comedor",
+   "precio": 350,
+   "precio_lista": 350,
+   "descripcion": "Mesa de comedor de madera extensible con paneles de vidrio, con sus sillas de madera con respaldo de rejilla y asiento tapizado.",
+   "detalles": [
+    "Mesa extensible",
+    "Incluye sus sillas (ver foto)"
+   ],
+   "_img": [
+    "comedor-extensible-1"
+   ]
+  },
+  {
+   "slug": "mesa-redonda-madera",
+   "titulo": "Mesa redonda de madera con vidrio",
+   "categoria": "Comedor",
+   "precio": 80,
+   "precio_lista": 80,
+   "descripcion": "Mesa redonda de madera oscura con tope de vidrio protector y patas torneadas.",
+   "detalles": [
+    "Incluye vidrio"
+   ],
+   "_img": [
+    "mesa-redonda-madera-1",
+    "mesa-redonda-madera-2"
+   ]
+  },
+  {
+   "slug": "muebles-cuarto-modulares",
+   "titulo": "Juego de muebles modulares para cuarto",
+   "categoria": "Habitación",
+   "precio": 150,
+   "precio_lista": 150,
+   "descripcion": "Juego de muebles modulares en madera color naranja con gavetas verde lima: escritorio, mueble con gavetas, cubos y repisas, y mesita giratoria.",
+   "detalles": [
+    "Varias piezas modulares (ver fotos)"
+   ],
+   "_img": [
+    "muebles-cuarto-modulares-1",
+    "muebles-cuarto-modulares-2",
+    "muebles-cuarto-modulares-3"
+   ]
+  },
+  {
+   "slug": "pecera-eclipse",
+   "titulo": "Pecera Eclipse con accesorios",
+   "categoria": "Hogar",
+   "precio": 60,
+   "precio_lista": 60,
+   "descripcion": "Pecera Eclipse con tapa e iluminación, filtro y accesorios de decoración.",
+   "detalles": [
+    "Marca: Eclipse"
+   ],
+   "_img": [
+    "pecera-eclipse-1"
+   ]
+  },
+  {
+   "slug": "lampara-ceramica-crema",
+   "titulo": "Lámpara de mesa con base de cerámica crema",
+   "categoria": "Hogar",
+   "precio": 20,
+   "precio_lista": 20,
+   "descripcion": "Lámpara de mesa con base de cerámica tipo jarrón en color crema y pantalla de tela.",
+   "detalles": [],
+   "_img": [
+    "lampara-ceramica-crema-1"
+   ]
+  },
+  {
+   "slug": "lampara-base-verde",
+   "titulo": "Lámpara de mesa con base verde",
+   "categoria": "Hogar",
+   "precio": 20,
+   "precio_lista": 20,
+   "descripcion": "Lámpara de mesa con base de cerámica verde y pantalla de tela.",
+   "detalles": [],
+   "_img": [
+    "lampara-base-verde-1"
+   ]
+  },
+  {
+   "slug": "cuadro-guacamayas",
+   "titulo": "Cuadro de guacamayas y orquídeas",
+   "categoria": "Arte",
+   "precio": 120,
+   "precio_lista": 120,
+   "descripcion": "Óleo grande de guacamayas con orquídeas y salto de agua, con marco de madera.",
+   "detalles": [
+    "Óleo",
+    "Con marco"
+   ],
+   "_img": [
+    "cuadro-guacamayas-1"
+   ]
+  },
+  {
+   "slug": "cuadro-abstracto-ocre",
+   "titulo": "Cuadro abstracto en tonos ocre",
+   "categoria": "Arte",
+   "precio": 100,
+   "precio_lista": 100,
+   "descripcion": "Pintura abstracta cuadrada en tonos ocre y marrón, firmada, con marco.",
+   "detalles": [
+    "Firmado",
+    "Con marco"
+   ],
+   "_img": [
+    "cuadro-abstracto-ocre-1"
+   ]
+  },
+  {
+   "slug": "cuadro-virgen",
+   "titulo": "Cuadro de la Virgen en panel vertical",
+   "categoria": "Arte",
+   "precio": 80,
+   "precio_lista": 80,
+   "descripcion": "Pintura de la Virgen en panel vertical alargado, con aureola dorada.",
+   "detalles": [],
+   "_img": [
+    "cuadro-virgen-1"
+   ]
+  },
+  {
+   "slug": "cuadro-caballo",
+   "titulo": "Cuadro de caballo sobre fondo naranja",
+   "categoria": "Arte",
+   "precio": 80,
+   "precio_lista": 80,
+   "descripcion": "Pintura moderna de un caballo estilizado sobre fondo naranja y rojo, con textura.",
+   "detalles": [],
+   "_img": [
+    "cuadro-caballo-1",
+    "cuadro-caballo-2"
+   ]
+  },
+  {
+   "slug": "cuadro-mujer-verde",
+   "titulo": "Cuadro de mujer sobre fondo verde",
+   "categoria": "Arte",
+   "precio": 80,
+   "precio_lista": 80,
+   "descripcion": "Pintura de figura femenina estilizada sobre fondo verde con líneas, firmada y enmarcada.",
+   "detalles": [
+    "Firmado",
+    "Con marco"
+   ],
+   "_img": [
+    "cuadro-mujer-verde-1"
+   ]
+  },
+  {
+   "slug": "cuadro-aerografo-figuras",
+   "titulo": "Cuadro abstracto con aerógrafo (figuras)",
+   "categoria": "Arte",
+   "precio": 60,
+   "precio_lista": 60,
+   "descripcion": "Obra abstracta hecha con aerógrafo en tonos grises con figuras geométricas y toques de color, firmada, con marco negro.",
+   "detalles": [
+    "Firmado",
+    "Con marco"
+   ],
+   "_img": [
+    "cuadro-aerografo-figuras-1"
+   ]
+  },
+  {
+   "slug": "cuadro-aerografo-lineas",
+   "titulo": "Cuadro abstracto con aerógrafo (líneas)",
+   "categoria": "Arte",
+   "precio": 60,
+   "precio_lista": 60,
+   "descripcion": "Obra abstracta hecha con aerógrafo: líneas de colores pastel sobre fondo gris, firmada, con marco.",
+   "detalles": [
+    "Firmado",
+    "Con marco"
+   ],
+   "_img": [
+    "cuadro-aerografo-lineas-1"
+   ]
+  },
+  {
+   "slug": "triptico-jarrones",
+   "titulo": "Tríptico de jarrones con flores",
+   "categoria": "Arte",
+   "precio": 45,
+   "precio_lista": 45,
+   "descripcion": "Juego de 3 cuadros pequeños con jarrones y flores en tonos dorados y azules. Se venden los 3 juntos.",
+   "detalles": [
+    "3 piezas"
+   ],
+   "_img": [
+    "triptico-jarrones-1"
+   ]
+  },
+  {
+   "slug": "cuadros-mercado-par",
+   "titulo": "Par de cuadros verticales de mercado",
+   "categoria": "Arte",
+   "precio": 30,
+   "precio_lista": 30,
+   "descripcion": "Dos pinturas verticales alargadas con escenas de mercado, frutas y cestas. Se venden juntas.",
+   "detalles": [
+    "2 piezas"
+   ],
+   "_img": [
+    "cuadros-mercado-par-1"
+   ]
+  },
+  {
+   "slug": "meson-4-metros",
+   "titulo": "Mesón de madera de 4 metros",
+   "categoria": "Oficina",
+   "precio": 250,
+   "precio_lista": 250,
+   "descripcion": "Mesón largo de madera oscura de 4 metros, ideal como mesa de reuniones, mesa de trabajo o mueble bajo para sala.",
+   "detalles": [
+    "Largo: 4 m"
+   ],
+   "_img": [
+    "meson-4-metros-1",
+    "meson-4-metros-2"
+   ]
+  },
+  {
+   "slug": "escritorio-l-gris",
+   "titulo": "Escritorio en L gris",
+   "categoria": "Oficina",
+   "precio": 90,
+   "precio_lista": 90,
+   "descripcion": "Escritorio de oficina en L con tope gris y patas metálicas, con pasacables.",
+   "detalles": [],
+   "_img": [
+    "escritorio-l-gris-1"
+   ]
+  },
+  {
+   "slug": "escritorio-columna",
+   "titulo": "Escritorio de madera con columna",
+   "categoria": "Oficina",
+   "precio": 50,
+   "precio_lista": 50,
+   "descripcion": "Escritorio de madera color cerezo con panel frontal y columna metálica negra.",
+   "detalles": [],
+   "_img": [
+    "escritorio-columna-1"
+   ]
+  },
+  {
+   "slug": "archivero-4-gavetas",
+   "titulo": "Archivero de 4 gavetas con ruedas",
+   "categoria": "Oficina",
+   "precio": 40,
+   "precio_lista": 40,
+   "descripcion": "Archivero negro de 4 gavetas con ruedas. Tiene detalles de uso en la superficie.",
+   "detalles": [
+    "4 gavetas",
+    "Con ruedas"
+   ],
+   "_img": [
+    "archivero-4-gavetas-1"
+   ]
+  },
+  {
+   "slug": "sillas-visitante",
+   "titulo": "Silla de oficina de visitante",
+   "categoria": "Oficina",
+   "precio": 25,
+   "precio_lista": 25,
+   "por_unidad": true,
+   "unidades": 2,
+   "descripcion": "Sillas de visitante con respaldo de malla, asiento tapizado negro, brazos y estructura cromada. Hay 2 y se venden por separado.",
+   "detalles": [
+    "2 piezas, se venden por separado",
+    "Precio por silla"
+   ],
+   "_img": [
+    "sillas-visitante-1"
+   ]
+  },
+  {
+   "slug": "sala-mimbre",
+   "titulo": "Juego de sala de mimbre para terraza",
+   "categoria": "Terraza",
+   "precio": 350,
+   "precio_lista": 350,
+   "descripcion": "Juego de sala de mimbre en tono café: sofá de 2 puestos, 2 sillones amplios y mesa de centro con tope de vidrio. Cojines en tela azul con estampado.",
+   "detalles": [
+    "Sofá de 2 puestos + 2 sillones + mesa de centro",
+    "Mesa con tope de vidrio",
+    "Incluye cojines"
+   ],
+   "_img": [
+    "sala-mimbre-1",
+    "sala-mimbre-2",
+    "sala-mimbre-3",
+    "sala-mimbre-4",
+    "sala-mimbre-5"
+   ]
+  },
+  {
+   "slug": "mesa-redonda-base-azul",
+   "titulo": "Mesa redonda con base azul",
+   "categoria": "Terraza",
+   "precio": 50,
+   "precio_lista": 50,
+   "descripcion": "Mesa redonda con tope claro y base curva en azul oscuro. El tope tiene detalles de uso.",
+   "detalles": [
+    "El tope tiene detalles"
+   ],
+   "_img": [
+    "mesa-redonda-base-azul-1"
+   ]
+  },
+  {
+   "slug": "sillas-hierro-jardin",
+   "titulo": "Silla de hierro para jardín",
+   "categoria": "Terraza",
+   "precio": 20,
+   "precio_lista": 20,
+   "por_unidad": true,
+   "unidades": 2,
+   "descripcion": "Sillas de hierro color azul oscuro para jardín o terraza: una con brazos y otra sin brazos. Se venden por separado.",
+   "detalles": [
+    "2 piezas, se venden por separado",
+    "Precio por silla"
+   ],
+   "_img": [
+    "sillas-hierro-jardin-1",
+    "sillas-hierro-jardin-2"
+   ]
+  },
+  {
+   "slug": "enciclopedias-lote",
+   "titulo": "Lote de enciclopedias",
+   "categoria": "Libros",
+   "precio": 150,
+   "precio_lista": 150,
+   "descripcion": "Colección de enciclopedias y libros de consulta: Encyclopaedia Britannica, Enciclopedia Hispánica, Salvat, Lexipedia, Gran Enciclopedia de Venezuela, atlas, diccionarios y catálogos de monedas y billetes.",
+   "detalles": [
+    "Se vende el lote completo"
+   ],
+   "_img": [
+    "enciclopedias-lote-1",
+    "enciclopedias-lote-2",
+    "enciclopedias-lote-3"
+   ]
+  }
+ ]
 }

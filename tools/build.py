@@ -26,7 +26,7 @@ IMG = SITIO / "img"
 EXT = {".heic", ".jpg", ".jpeg", ".png", ".webp"}
 CHROME = os.environ.get("CHROME") or shutil.which("google-chrome") or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 ESTADOS = ("disponible", "apartado", "vendido", "pausado")
-CAT_ORDEN = ["Sala", "Comedor", "Habitación", "Hogar", "Plantas", "Electrónica", "Electrodomésticos", "Cocina", "Oficina", "Terraza", "Bodega", "Deporte", "Juegos", "Libros", "Otros"]
+CAT_ORDEN = ["Sala", "Comedor", "Habitación", "Hogar", "Arte", "Plantas", "Electrónica", "Electrodomésticos", "Cocina", "Oficina", "Terraza", "Bodega", "Deporte", "Juegos", "Libros", "Otros"]
 
 esc = lambda s: html.escape(str(s or ""), quote=True)
 
@@ -51,6 +51,8 @@ def cargar():
     usadas = set()
     nfc = lambda t: unicodedata.normalize("NFC", t)   # macOS guarda nombres con acento en NFD
     conocidas = {nfc(a["carpeta"]) for a in items if a.get("carpeta")}
+    # fotos sueltas que ya usa algún artículo (campo "fotos"): su carpeta no es un artículo nuevo
+    referidas = {nfc(r) for a in items for r in a.get("fotos", [])}
     # cualquier carpeta (incluso dentro de otra) con fotos visibles es un artículo
     for d in sorted(p for p in RAIZ.rglob("*") if p.is_dir()):
         rel = d.relative_to(RAIZ).as_posix()
@@ -58,7 +60,8 @@ def cargar():
             continue
         if nfc(rel) in conocidas:
             continue
-        fotos = [f for f in d.iterdir() if f.suffix.lower() in EXT and f.stem not in ocultar]
+        fotos = [f for f in d.iterdir() if f.suffix.lower() in EXT and f.stem not in ocultar
+                 and nfc((d.relative_to(RAIZ) / f.stem).as_posix()) not in referidas]
         if fotos:
             items.append({"carpeta": rel, "titulo": re.sub(r"^\d+\.\s*", "", d.name),
                           "categoria": "Otros", "precio": None,

@@ -1,0 +1,16 @@
+{
+ "articulos": [
+  {
+   "slug": "baul-juguetes",
+   "id": "mxz47e4a49ky5h",
+   "titulo": "Baúl juguetes",
+   "categoria": "Juegos",
+   "precio": 18,
+   "descripcion": "",
+   "detalles": [],
+   "_img": [
+    "baul-juguetes-1"
+   ]
+  }
+ ]
+}

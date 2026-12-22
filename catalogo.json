@@ -367,6 +367,19 @@
    ]
   },
   {
+   "slug": "baul-juguetes",
+   "id": "mxz47e4a49ky5h",
+   "titulo": "Baúl juguetes",
+   "categoria": "Juegos",
+   "precio": 18,
+   "precio_lista": 18,
+   "descripcion": "",
+   "detalles": [],
+   "_img": [
+    "baul-juguetes-1"
+   ]
+  },
+  {
    "slug": "enciclopedias-lote",
    "titulo": "Lote de enciclopedias",
    "categoria": "Libros",

@@ -58,6 +58,23 @@
    ]
   },
   {
+   "slug": "mesa-de-centro",
+   "titulo": "Mesa de centro marrón y blanca",
+   "categoria": "Sala",
+   "precio": 90,
+   "precio_lista": 90,
+   "descripcion": "Mesa de centro en melamina marrón y blanco, de dos niveles, con espacios abiertos abajo para guardar libros o adornos.",
+   "detalles": [
+    "Material: melamina",
+    "Medidas: 90 × 60 cm"
+   ],
+   "_img": [
+    "mesa-de-centro-1",
+    "mesa-de-centro-2",
+    "mesa-de-centro-3"
+   ]
+  },
+  {
    "slug": "comedor-extensible",
    "titulo": "Comedor extensible de madera con vidrio y sillas",
    "categoria": "Comedor",

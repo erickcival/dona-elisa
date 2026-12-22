@@ -1,8 +1,20 @@
 {
+  "archivero-4-gavetas": 30,
+  "atril-madera": 70,
   "comedor-extensible": 450,
+  "cuadro-abstracto-ocre": 250,
   "cuadro-aerografo-figuras": 280,
   "cuadro-aerografo-lineas": 150,
   "cuadro-caballo": 300,
   "cuadro-guacamayas": 400,
-  "pecera-eclipse": 30
+  "cuadro-marco-dorado": 100,
+  "cuadro-virgen": 150,
+  "cuadros-mercado-par": 70,
+  "florero-vidrio-piedras": 20,
+  "floreros-redondos-vidrio": 20,
+  "pecera-eclipse": 30,
+  "sala-exterior-madera": 500,
+  "sillas-hierro-jardin": 17,
+  "sillas-plegables-madera": 300,
+  "sofa-l-gris": 800
 }

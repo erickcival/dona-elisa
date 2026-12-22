@@ -159,21 +159,6 @@
    ]
   },
   {
-   "slug": "cuadro-abstracto-ocre",
-   "titulo": "Cuadro abstracto en tonos ocre",
-   "categoria": "Arte",
-   "precio": 100,
-   "precio_lista": 100,
-   "descripcion": "Pintura abstracta cuadrada en tonos ocre y marrón, firmada, con marco.",
-   "detalles": [
-    "Firmado",
-    "Con marco"
-   ],
-   "_img": [
-    "cuadro-abstracto-ocre-1"
-   ]
-  },
-  {
    "slug": "cuadro-virgen",
    "titulo": "Cuadro de la Virgen en panel vertical",
    "categoria": "Arte",
@@ -315,26 +300,6 @@
    ]
   },
   {
-   "slug": "sala-mimbre",
-   "titulo": "Juego de sala de mimbre para terraza",
-   "categoria": "Terraza",
-   "precio": 350,
-   "precio_lista": 350,
-   "descripcion": "Juego de sala de mimbre en tono café: sofá de 2 puestos, 2 sillones amplios y mesa de centro con tope de vidrio. Cojines en tela azul con estampado.",
-   "detalles": [
-    "Sofá de 2 puestos + 2 sillones + mesa de centro",
-    "Mesa con tope de vidrio",
-    "Incluye cojines"
-   ],
-   "_img": [
-    "sala-mimbre-1",
-    "sala-mimbre-2",
-    "sala-mimbre-3",
-    "sala-mimbre-4",
-    "sala-mimbre-5"
-   ]
-  },
-  {
    "slug": "mesa-redonda-base-azul",
    "titulo": "Mesa redonda con base azul",
    "categoria": "Terraza",
@@ -367,19 +332,6 @@
    ]
   },
   {
-   "slug": "baul-juguetes",
-   "id": "mxz47e4a49ky5h",
-   "titulo": "Baúl juguetes",
-   "categoria": "Juegos",
-   "precio": 18,
-   "precio_lista": 18,
-   "descripcion": "",
-   "detalles": [],
-   "_img": [
-    "baul-juguetes-1"
-   ]
-  },
-  {
    "slug": "enciclopedias-lote",
    "titulo": "Lote de enciclopedias",
    "categoria": "Libros",
@@ -396,6 +348,58 @@
    ]
   },
   {
+   "slug": "sofa-l-gris",
+   "titulo": "Sofá en L gris claro",
+   "categoria": "Sala",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Sofá en L tapizado en tela gris claro, con cojines.",
+   "detalles": [
+    "Incluye cojines"
+   ],
+   "_img": [
+    "sofa-l-gris-1"
+   ]
+  },
+  {
+   "slug": "atril-madera",
+   "titulo": "Atril de madera de pie",
+   "categoria": "Hogar",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Atril de pie en madera oscura torneada, con base de tres patas.",
+   "detalles": [],
+   "_img": [
+    "atril-madera-1"
+   ]
+  },
+  {
+   "slug": "floreros-redondos-vidrio",
+   "titulo": "Par de floreros redondos de vidrio",
+   "categoria": "Hogar",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Dos floreros redondos de vidrio transparente, uno con piedras decorativas.",
+   "detalles": [
+    "2 piezas"
+   ],
+   "_img": [
+    "floreros-redondos-vidrio-1"
+   ]
+  },
+  {
+   "slug": "florero-vidrio-piedras",
+   "titulo": "Florero de vidrio con piedras",
+   "categoria": "Hogar",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Florero ancho de vidrio transparente con piedras decorativas.",
+   "detalles": [],
+   "_img": [
+    "florero-vidrio-piedras-1"
+   ]
+  },
+  {
    "slug": "cuadro-guacamayas",
    "titulo": "Cuadro de guacamayas y orquídeas",
    "categoria": "Arte",
@@ -408,6 +412,21 @@
    ],
    "_img": [
     "cuadro-guacamayas-1"
+   ]
+  },
+  {
+   "slug": "cuadro-abstracto-ocre",
+   "titulo": "Cuadro abstracto en tonos ocre",
+   "categoria": "Arte",
+   "precio": 100,
+   "precio_lista": 100,
+   "descripcion": "Pintura abstracta cuadrada en tonos ocre y marrón, firmada, con marco.",
+   "detalles": [
+    "Firmado",
+    "Con marco"
+   ],
+   "_img": [
+    "cuadro-abstracto-ocre-1"
    ]
   },
   {
@@ -436,6 +455,83 @@
    ],
    "_img": [
     "cuadro-aerografo-figuras-1"
+   ]
+  },
+  {
+   "slug": "cuadro-marco-dorado",
+   "titulo": "Cuadro pequeño con marco dorado",
+   "categoria": "Arte",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Pintura pequeña de trazos expresivos en tonos rojos, ocres y negros, con marco ancho tallado en dorado envejecido.",
+   "detalles": [
+    "Firmado",
+    "Con marco"
+   ],
+   "_img": [
+    "cuadro-marco-dorado-1"
+   ]
+  },
+  {
+   "slug": "sala-mimbre",
+   "titulo": "Juego de sala de mimbre para terraza",
+   "categoria": "Terraza",
+   "precio": 350,
+   "precio_lista": 350,
+   "descripcion": "Juego de sala de mimbre en tono café: sofá de 2 puestos, 2 sillones amplios y mesa de centro con tope de vidrio. Cojines en tela azul con estampado.",
+   "detalles": [
+    "Sofá de 2 puestos + 2 sillones + mesa de centro",
+    "Mesa con tope de vidrio",
+    "Incluye cojines"
+   ],
+   "_img": [
+    "sala-mimbre-1",
+    "sala-mimbre-2",
+    "sala-mimbre-3",
+    "sala-mimbre-4",
+    "sala-mimbre-5"
+   ]
+  },
+  {
+   "slug": "sala-exterior-madera",
+   "titulo": "Juego de sala de madera para exterior",
+   "categoria": "Terraza",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Sofá y sillón de madera maciza con brazos anchos y cojines en tela beige.",
+   "detalles": [
+    "Sofá + sillón",
+    "Incluye cojines"
+   ],
+   "_img": [
+    "sala-exterior-madera-1",
+    "sala-exterior-madera-2",
+    "sala-exterior-madera-3"
+   ]
+  },
+  {
+   "slug": "sillas-plegables-madera",
+   "titulo": "Sillas plegables de madera",
+   "categoria": "Terraza",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Juego de sillas plegables de madera oscura, con asiento de listones.",
+   "detalles": [],
+   "_img": [
+    "sillas-plegables-madera-1"
+   ]
+  },
+  {
+   "slug": "baul-juguetes",
+   "id": "mxz47e4a49ky5h",
+   "titulo": "Baúl juguetes",
+   "categoria": "Juegos",
+   "precio": 18,
+   "precio_lista": 18,
+   "descripcion": "",
+   "detalles": [],
+   "_img": [
+    "baul-juguetes-1"
    ]
   }
  ]

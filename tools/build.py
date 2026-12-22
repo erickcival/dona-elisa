@@ -380,6 +380,8 @@ def scripts(raiz):
 def precio_html(cfg, a):
     p = dinero(a.get("precio"), cfg["moneda"])
     cu = " <small>c/u</small>" if a.get("por_unidad") else ""
+    if not p and a.get("estado") == "vendido":
+        return ""   # vendido sin precio: no tiene sentido decir "a consultar"
     s = f'<span class="precio">{p}{cu}</span>' if p else '<span class="precio consultar">Precio a consultar</span>'
     if a.get("precio_nuevo"):
         s += f' <span class="nuevo">Nuevo: {dinero(a["precio_nuevo"], cfg["moneda"])}</span>'

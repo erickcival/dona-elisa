@@ -1,10 +1,18 @@
 {
   "estados": {
-    "cuadro-abstracto-ocre": "pausado",
+    "atril-madera": "vendido",
+    "baul-juguetes": "vendido",
+    "cuadro-abstracto-ocre": "vendido",
     "cuadro-aerografo-figuras": "vendido",
     "cuadro-caballo": "vendido",
     "cuadro-guacamayas": "vendido",
+    "cuadro-marco-dorado": "vendido",
     "cuadro-virgen": "pausado",
-    "sala-mimbre": "apartado"
+    "florero-vidrio-piedras": "vendido",
+    "floreros-redondos-vidrio": "vendido",
+    "sala-exterior-madera": "vendido",
+    "sala-mimbre": "vendido",
+    "sillas-plegables-madera": "vendido",
+    "sofa-l-gris": "vendido"
   }
 }

@@ -1,3 +1,5 @@
 {
-  "estados": {}
+  "estados": {
+    "cuadro-virgen": "pausado"
+  }
 }

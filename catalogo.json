@@ -78,7 +78,7 @@
    "slug": "comedor-extensible",
    "titulo": "Comedor extensible de madera con vidrio y sillas",
    "categoria": "Comedor",
-   "precio": 350,
+   "precio": 450,
    "precio_lista": 350,
    "descripcion": "Mesa de comedor de madera extensible con paneles de vidrio, con sus sillas de madera con respaldo de rejilla y asiento tapizado.",
    "detalles": [
@@ -124,7 +124,7 @@
    "slug": "pecera-eclipse",
    "titulo": "Pecera Eclipse con accesorios",
    "categoria": "Hogar",
-   "precio": 60,
+   "precio": 30,
    "precio_lista": 60,
    "descripcion": "Pecera Eclipse con tapa e iluminación, filtro y accesorios de decoración.",
    "detalles": [
@@ -159,21 +159,6 @@
    ]
   },
   {
-   "slug": "cuadro-guacamayas",
-   "titulo": "Cuadro de guacamayas y orquídeas",
-   "categoria": "Arte",
-   "precio": 120,
-   "precio_lista": 120,
-   "descripcion": "Óleo grande de guacamayas con orquídeas y salto de agua, con marco de madera.",
-   "detalles": [
-    "Óleo",
-    "Con marco"
-   ],
-   "_img": [
-    "cuadro-guacamayas-1"
-   ]
-  },
-  {
    "slug": "cuadro-abstracto-ocre",
    "titulo": "Cuadro abstracto en tonos ocre",
    "categoria": "Arte",
@@ -201,19 +186,6 @@
    ]
   },
   {
-   "slug": "cuadro-caballo",
-   "titulo": "Cuadro de caballo sobre fondo naranja",
-   "categoria": "Arte",
-   "precio": 80,
-   "precio_lista": 80,
-   "descripcion": "Pintura moderna de un caballo estilizado sobre fondo naranja y rojo, con textura.",
-   "detalles": [],
-   "_img": [
-    "cuadro-caballo-1",
-    "cuadro-caballo-2"
-   ]
-  },
-  {
    "slug": "cuadro-mujer-verde",
    "titulo": "Cuadro de mujer sobre fondo verde",
    "categoria": "Arte",
@@ -229,25 +201,10 @@
    ]
   },
   {
-   "slug": "cuadro-aerografo-figuras",
-   "titulo": "Cuadro abstracto con aerógrafo (figuras)",
-   "categoria": "Arte",
-   "precio": 60,
-   "precio_lista": 60,
-   "descripcion": "Obra abstracta hecha con aerógrafo en tonos grises con figuras geométricas y toques de color, firmada, con marco negro.",
-   "detalles": [
-    "Firmado",
-    "Con marco"
-   ],
-   "_img": [
-    "cuadro-aerografo-figuras-1"
-   ]
-  },
-  {
    "slug": "cuadro-aerografo-lineas",
    "titulo": "Cuadro abstracto con aerógrafo (líneas)",
    "categoria": "Arte",
-   "precio": 60,
+   "precio": 150,
    "precio_lista": 60,
    "descripcion": "Obra abstracta hecha con aerógrafo: líneas de colores pastel sobre fondo gris, firmada, con marco.",
    "detalles": [
@@ -423,6 +380,49 @@
     "enciclopedias-lote-1",
     "enciclopedias-lote-2",
     "enciclopedias-lote-3"
+   ]
+  },
+  {
+   "slug": "cuadro-guacamayas",
+   "titulo": "Cuadro de guacamayas y orquídeas",
+   "categoria": "Arte",
+   "precio": 400,
+   "precio_lista": 120,
+   "descripcion": "Óleo grande de guacamayas con orquídeas y salto de agua, con marco de madera.",
+   "detalles": [
+    "Óleo",
+    "Con marco"
+   ],
+   "_img": [
+    "cuadro-guacamayas-1"
+   ]
+  },
+  {
+   "slug": "cuadro-caballo",
+   "titulo": "Cuadro de caballo sobre fondo naranja",
+   "categoria": "Arte",
+   "precio": 300,
+   "precio_lista": 80,
+   "descripcion": "Pintura moderna de un caballo estilizado sobre fondo naranja y rojo, con textura.",
+   "detalles": [],
+   "_img": [
+    "cuadro-caballo-1",
+    "cuadro-caballo-2"
+   ]
+  },
+  {
+   "slug": "cuadro-aerografo-figuras",
+   "titulo": "Cuadro abstracto con aerógrafo (figuras)",
+   "categoria": "Arte",
+   "precio": 280,
+   "precio_lista": 60,
+   "descripcion": "Obra abstracta hecha con aerógrafo en tonos grises con figuras geométricas y toques de color, firmada, con marco negro.",
+   "detalles": [
+    "Firmado",
+    "Con marco"
+   ],
+   "_img": [
+    "cuadro-aerografo-figuras-1"
    ]
   }
  ]

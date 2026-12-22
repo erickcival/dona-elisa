@@ -5,6 +5,8 @@ Lee el bloque ```json``` del issue: {"estados": {slug: estado}, "precios": {slug
 "compradores": {slug: {"t": milisegundos, "c": "texto cifrado"}}} y actualiza estado.json, precios.json y
 compradores.json. Los compradores llegan cifrados desde el teléfono (AES-GCM): el robot no puede leerlos,
 solo guarda el más reciente de cada artículo. Escribe un resumen en $RESUMEN para comentarlo en el issue.
+También agrega artículos: {"nuevo": {id, titulo, categoria, precio, descripcion, detalles, unidades}} más las
+fotos adjuntas en el issue; quedan en nuevos.json + img/ y se rehace la página.
 Nunca ejecuta nada del texto del issue: solo lo parsea como JSON y valida cada valor.
 """
 import json, os, re, sys
@@ -79,12 +81,93 @@ for slug, r in (cambios.get("compradores") or {}).items():
 if n_comp:
     hechos.append(f"- Compradores actualizados en {n_comp} artículo(s) (cifrados 🔒)")
 
+MAX_FOTOS = 10
+
+
+def bajar_fotos(texto):
+    """Baja solo adjuntos subidos a GitHub (nunca otra dirección). Devuelve (imágenes, cuántas fallaron)."""
+    import io, urllib.request
+    from PIL import Image
+    try:
+        from pillow_heif import register_heif_opener
+        register_heif_opener()
+    except ImportError:
+        pass
+    base = os.environ.get("ADJUNTOS", "https://github.com/user-attachments/assets/")   # ADJUNTOS: solo para pruebas
+    urls = list(dict.fromkeys(re.findall(re.escape(base) + r"[0-9a-fA-F-]{36}", texto)))[:MAX_FOTOS]
+    ims, fallas = [], 0
+    for u in urls:
+        try:
+            with urllib.request.urlopen(u, timeout=60) as resp:
+                dato = resp.read(30_000_001)
+            assert len(dato) <= 30_000_000
+            im = Image.open(io.BytesIO(dato)); im.load()
+            ims.append(im)
+        except Exception as e:
+            print("Foto no usable:", u, e); fallas += 1
+    return ims, fallas
+
+
+def agregar(n):
+    """Valida la ficha, guarda las fotos y publica. Devuelve el título, o None si no se agregó."""
+    corto = lambda v, m: " ".join(str(v or "").split())[:m]
+    if not isinstance(n, dict):
+        avisos.append("- Artículo nuevo: datos no válidos"); return
+    titulo = corto(n.get("titulo"), 90)
+    ident = str(n.get("id") or "")
+    if len(titulo) < 3 or not re.fullmatch(r"[a-z0-9]{8,40}", ident):
+        avisos.append("- Artículo nuevo: falta el nombre"); return
+    if any(a.get("id") == ident for a in cat.values()):
+        avisos.append(f"- {titulo}: ya estaba agregado, no se repitió"); return
+    precio = n.get("precio")
+    if precio is not None:
+        try:
+            precio = round(float(precio), 2); assert 0 < precio < 10_000_000
+            precio = int(precio) if precio == int(precio) else precio
+        except Exception:
+            avisos.append(f"- {titulo}: precio no válido, no se agregó"); return
+    try:
+        unidades = min(max(int(n.get("unidades") or 1), 1), 99)
+    except Exception:
+        unidades = 1
+    ims, fallas = bajar_fotos(body)
+    if not ims:
+        avisos.append(f"- {titulo}: **no se agregó porque no encontré fotos**. Vuelve al centro de control, toca "
+                      "«Abrir GitHub» otra vez y adjunta las fotos antes de tocar Create"); return
+    import build
+    categorias = json.loads(Path("catalogo.json").read_text())["categorias"]
+    base = build.slugify(titulo)[:60].strip("-") or "articulo"
+    slug, k = base, 2
+    while slug in cat or Path("a", slug).exists():
+        slug, k = f"{base}-{k}", k + 1
+    build.IMG = Path("img").resolve()
+    fotos = []
+    for i, im in enumerate(ims, 1):
+        build.guardar_foto(im, f"{slug}-{i}"); fotos.append(f"{slug}-{i}")
+    detalles = n.get("detalles") if isinstance(n.get("detalles"), list) else []
+    art = {"slug": slug, "id": ident, "titulo": titulo,
+           "categoria": n.get("categoria") if n.get("categoria") in categorias else "Otros",
+           "precio": precio, "descripcion": corto(n.get("descripcion"), 700),
+           "detalles": [d for d in (corto(x, 120) for x in detalles[:10]) if d], "_img": fotos}
+    if unidades > 1:
+        art.update(por_unidad=True, unidades=unidades)
+    build.agregar_articulo(".", art)
+    cfg = json.loads(Path("catalogo.json").read_text())["config"]
+    hechos.append(f"- Artículo nuevo: **{titulo}** ({fmt(precio) if precio else 'precio a consultar'}, {len(fotos)} foto(s)) → {cfg['url']}a/{slug}/")
+    if fallas:
+        avisos.append(f"- {titulo}: {fallas} foto(s) no se pudieron leer")
+
+
 est["estados"] = dict(sorted(est["estados"].items()))
 Path("estado.json").write_text(json.dumps(est, ensure_ascii=False, indent=2) + "\n")
 Path("precios.json").write_text(json.dumps(dict(sorted(precios.items())), ensure_ascii=False, indent=2) + "\n")
 Path("compradores.json").write_text(json.dumps(dict(sorted(comp.items())), indent=1) + "\n")
 
-txt = "✅ Cambios aplicados. La página se actualiza en ~1 minuto y el PDF en ~2.\n\n" + "\n".join(hechos or ["(ninguno)"])
+if cambios.get("nuevo"):   # después de guardar estados y precios, porque la página se rehace con ellos
+    agregar(cambios["nuevo"])
+
+txt = ("✅ Cambios aplicados. La página se actualiza en ~1 minuto y el PDF en ~2.\n\n" + "\n".join(hechos)
+       if hechos else "No se aplicó ningún cambio.")
 if avisos:
     txt += "\n\n⚠️ No se aplicaron:\n" + "\n".join(avisos)
 resumen.write_text(txt)

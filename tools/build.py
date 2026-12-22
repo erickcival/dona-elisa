@@ -86,6 +86,14 @@ def cargar():
         if a.get("precio") is None:
             avisos.append(f"SIN PRECIO: {a['titulo']}")
 
+    # artículos agregados desde el centro de control: ficha en sitio/nuevos.json y fotos ya listas en sitio/img
+    slugs = {a["slug"] for a in items}
+    for a in leer_nuevos(SITIO):
+        if a["slug"] in slugs:
+            avisos.append(f"nuevos.json repite un artículo de articulos.json (se ignora): {a['slug']}")
+            continue
+        items.append({**a, "_control": True, "_src": [IMG / f"{n}.jpg" for n in a["_img"]]})
+
     for f in RAIZ.iterdir():
         if f.is_file() and f.suffix.lower() in EXT and f not in usadas and f.stem not in ocultar:
             avisos.append(f"FOTO SUELTA sin artículo: {f.name}")
@@ -142,6 +150,12 @@ def aplicar_precios(items, precios):
             a["precio"] = precios[a["slug"]]
 
 
+def leer_nuevos(sitio):
+    """sitio/nuevos.json: artículos agregados desde el centro de control (los escribe control_robot.py)."""
+    f = sitio / "nuevos.json"
+    return json.loads(f.read_text())["articulos"] if f.exists() else []
+
+
 def leer_estado(sitio):
     f = sitio / "estado.json"
     return json.loads(f.read_text()) if f.exists() else {"estados": {}}
@@ -158,10 +172,23 @@ def aplicar_estado(items, est):
 
 
 # ---------- imágenes ----------
+def guardar_foto(im, nombre):
+    """Guarda la versión grande y la miniatura. Reescribir la imagen quita EXIF/GPS."""
+    im = ImageOps.exif_transpose(im).convert("RGB")
+    im.info.clear()
+    im.thumbnail((1400, 1400))
+    im.save(IMG / f"{nombre}.jpg", "JPEG", quality=74, optimize=True, progressive=True)
+    im.thumbnail((640, 640))
+    im.save(IMG / f"{nombre}-t.jpg", "JPEG", quality=72, optimize=True, progressive=True)
+
+
 def procesar_fotos(items):
     IMG.mkdir(parents=True, exist_ok=True)
     vivos = set()
     for a in items:
+        if a.get("_control"):   # sus fotos ya las dejó listas el robot
+            vivos |= {f"{n}{t}.jpg" for n in a["_img"] for t in ("", "-t")}
+            continue
         a["_img"] = []
         for i, src in enumerate(a["_src"], 1):
             nombre = f"{a['slug']}-{i}"
@@ -171,12 +198,8 @@ def procesar_fotos(items):
                 tmp = IMG / f"_{nombre}.jpg"
                 subprocess.run(["sips", "-s", "format", "jpeg", "-Z", "1600", str(src), "--out", str(tmp)],
                                check=True, capture_output=True)
-                im = ImageOps.exif_transpose(Image.open(tmp)).convert("RGB")  # endereza y quita EXIF/GPS
+                guardar_foto(Image.open(tmp), nombre)
                 tmp.unlink()
-                im.thumbnail((1400, 1400))
-                im.save(grande, "JPEG", quality=74, optimize=True, progressive=True)
-                im.thumbnail((640, 640))
-                im.save(chica, "JPEG", quality=72, optimize=True, progressive=True)
             a["_img"].append(nombre)
     for f in IMG.iterdir():
         if f.name not in vivos:
@@ -560,7 +583,7 @@ def generar_pdf(cfg, items):
     return out
 
 
-PUBLICOS = ("slug", "titulo", "categoria", "precio", "precio_lista", "precio_nuevo", "por_unidad", "unidades",
+PUBLICOS = ("slug", "id", "titulo", "categoria", "precio", "precio_lista", "precio_nuevo", "por_unidad", "unidades",
             "descripcion", "detalles", "referencia", "_img")
 
 
@@ -572,6 +595,49 @@ def pdf_version(sitio):
 def guardar_pdf_version(sitio, est=None, firma=""):
     # "hoja" = firma del estado/precios con que se hizo el PDF, para no regenerarlo si nada cambió
     (sitio / "pdf.json").write_text(json.dumps({"v": pdf_version(sitio), "hoja": firma}) + "\n")
+
+
+def escribir_datos(cfg, items):
+    pub_cfg = {k: v for k, v in cfg.items() if not k.startswith("_")}
+    (SITIO / "catalogo.json").write_text(json.dumps(
+        {"config": pub_cfg, "categorias": CAT_ORDEN,
+         "articulos": [{k: a[k] for k in PUBLICOS if k in a} for a in items]},
+        ensure_ascii=False, indent=1))
+    datos = {"num": re.sub(r"\D", "", cfg.get("whatsapp", "")), "url": cfg["url"], "moneda": cfg["moneda"],
+             "contactos": [{"nombre": nom, "tel": b, "num": n} for nom, b, n in contactos(cfg)],
+             "hoja": cfg.get("hoja_csv", ""),
+             "items": {a["slug"]: {"t": a["titulo"], "p": a.get("precio"), "img": a["_img"][0] if a["_img"] else None,
+                                   "max": a.get("unidades", 1) if a.get("por_unidad") else 1}
+                       for a in items}}
+    (SITIO / "datos.js").write_text("window.VENTA=" + json.dumps(datos, ensure_ascii=False) + ";")
+
+
+def escribir_paginas(cfg, items):
+    cfg["_pdf"] = "catalogo.pdf?v=" + pdf_version(SITIO)
+    (SITIO / "index.html").write_text(pagina_inicio(cfg, items))
+    if (SITIO / "a").exists():
+        shutil.rmtree(SITIO / "a")
+    for a in items:
+        d = SITIO / "a" / a["slug"]
+        d.mkdir(parents=True)
+        (d / "index.html").write_text(pagina_articulo(cfg, a))
+
+
+def agregar_articulo(sitio, art):
+    """Lo llama control_robot.py: suma un artículo ya validado (con sus fotos en img/) y rehace la página."""
+    global SITIO, IMG
+    SITIO = Path(sitio).resolve()
+    IMG = SITIO / "img"
+    nuevos = leer_nuevos(SITIO) + [art]
+    (SITIO / "nuevos.json").write_text(json.dumps({"articulos": nuevos}, ensure_ascii=False, indent=1) + "\n")
+    cat = json.loads((SITIO / "catalogo.json").read_text())
+    cfg, items = cat["config"], cat["articulos"] + [{**art, "precio_lista": art["precio"]}]
+    for a in items:
+        a["precio"] = a.get("precio_lista", a.get("precio"))
+    aplicar_precios(items, leer_precios(SITIO))
+    aplicar_estado(items, leer_estado(SITIO))
+    escribir_datos(cfg, items)
+    escribir_paginas(cfg, items)
 
 
 def main_ci(sitio):
@@ -634,18 +700,7 @@ def main():
     procesar_fotos(items)
     (SITIO / "estilo.css").write_text(CSS)
     (SITIO / ".nojekyll").write_text("")
-    pub_cfg = {k: v for k, v in cfg.items() if not k.startswith("_")}
-    (SITIO / "catalogo.json").write_text(json.dumps(
-        {"config": pub_cfg, "categorias": CAT_ORDEN,
-         "articulos": [{k: a[k] for k in PUBLICOS if k in a} for a in items]},
-        ensure_ascii=False, indent=1))
-    datos = {"num": re.sub(r"\D", "", cfg.get("whatsapp", "")), "url": cfg["url"], "moneda": cfg["moneda"],
-             "contactos": [{"nombre": nom, "tel": b, "num": n} for nom, b, n in contactos(cfg)],
-             "hoja": cfg.get("hoja_csv", ""),
-             "items": {a["slug"]: {"t": a["titulo"], "p": a.get("precio"), "img": a["_img"][0] if a["_img"] else None,
-                                   "max": a.get("unidades", 1) if a.get("por_unidad") else 1}
-                       for a in items}}
-    (SITIO / "datos.js").write_text("window.VENTA=" + json.dumps(datos, ensure_ascii=False) + ";")
+    escribir_datos(cfg, items)
     (SITIO / "carrito.js").write_text((RAIZ / "carrito.js").read_text())
     (SITIO / "tools").mkdir(exist_ok=True)
     shutil.copy(RAIZ / "build.py", SITIO / "tools" / "build.py")
@@ -659,14 +714,7 @@ def main():
     if "--sin-pdf" not in sys.argv:
         generar_pdf(cfg, items)
         guardar_pdf_version(SITIO, est, firma)
-    cfg["_pdf"] = "catalogo.pdf?v=" + pdf_version(SITIO)
-    (SITIO / "index.html").write_text(pagina_inicio(cfg, items))
-    if (SITIO / "a").exists():
-        shutil.rmtree(SITIO / "a")
-    for a in items:
-        d = SITIO / "a" / a["slug"]
-        d.mkdir(parents=True)
-        (d / "index.html").write_text(pagina_articulo(cfg, a))
+    escribir_paginas(cfg, items)
     print(f"OK: {len(items)} artículos, {sum(len(a['_img']) for a in items)} fotos")
     for v in avisos:
         print("  -", v)

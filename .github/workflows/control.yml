@@ -26,6 +26,10 @@ jobs:
           gh issue close "$N" -R "$GITHUB_REPOSITORY" -c "Solo el dueño de la venta puede hacer cambios desde el centro de control."
           exit 1
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q qrcode pillow pillow-heif
       - name: Aplicar cambios
         if: github.event_name == 'issues'
         run: python3 tools/control_robot.py
@@ -35,13 +39,12 @@ jobs:
           git config user.name "venta-bot"
           git config user.email "venta-bot@users.noreply.github.com"
           git add estado.json precios.json compradores.json
+          if [ -f nuevos.json ]; then git add nuevos.json catalogo.json datos.js index.html a img; fi
           git diff --cached --quiet || git commit -q -m "Control #$N"
-          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          ok=; for i in 1 2 3; do git pull -q --rebase && git push -q && ok=1 && break; sleep 5; done
+          [ -n "$ok" ]
           gh issue close "$N" -R "$GITHUB_REPOSITORY" -c "$(cat $RESUMEN)"
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install -q qrcode pillow && sudo apt-get install -y -qq fonts-noto-color-emoji >/dev/null
+      - run: sudo apt-get install -y -qq fonts-noto-color-emoji >/dev/null
       - name: Regenerar PDF
         run: |
           git pull -q --rebase

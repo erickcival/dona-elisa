@@ -70,6 +70,13 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 dialog h2{margin:0 0 10px;font-size:20px}
 dialog ol{padding-left:20px;margin:8px 0 14px}dialog li{margin:6px 0}
 dialog .acc{flex-direction:column}
+.b.chico{padding:7px 12px;font-size:14px}
+select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.fnuevo{display:grid;gap:12px}.fnuevo .acc{flex-direction:row}.fnuevo .acc .b{flex:1}
+.fotos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.fotos div{position:relative}.fotos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
+.fotos button{position:absolute;top:2px;right:2px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+.err{color:var(--sold);font-size:14px;font-weight:600;margin:0}
 .espera{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--pend);margin-top:6px}
 </style>
 </head>
@@ -86,7 +93,7 @@ dialog .acc{flex-direction:column}
   const SITIO = new URL("../", location.href).href;
   const ESTADOS = [["disponible", "Disponible"], ["apartado", "Apartado"], ["vendido", "Vendido"], ["pausado", "Pausa"]];
   const K_PEND = "elisa-pendientes", K_COMP = "elisa-compradores";   // distinto a la otra venta (mismo dominio)
-  const K_COMPT = "elisa-compradores-t", K_CLAVE = "elisa-clave";
+  const K_COMPT = "elisa-compradores-t", K_CLAVE = "elisa-clave", K_NUEVO = "elisa-nuevo";
 
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -96,7 +103,7 @@ dialog .acc{flex-direction:column}
   const lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
   const guarda = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
-  let CAT = [], EST = {}, PRE = {};                 // lo publicado
+  let CATS = [], CAT = [], EST = {}, PRE = {};                 // lo publicado
   let PEND = lee(K_PEND, { estados: {}, precios: {}, compradores: {}, enviado: 0 });   // cambios por guardar
   PEND.compradores = PEND.compradores || {};
   let COMP = lee(K_COMP, {});                       // compradores (copia local, descifrada)
@@ -163,7 +170,7 @@ dialog .acc{flex-direction:column}
     const j = (f) => fetch(SITIO + f + "?t=" + t, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     const [cat, est, pre, comp] = await Promise.all([j("catalogo.json"), j("estado.json"), j("precios.json"), j("compradores.json")]);
     if (!cat) throw new Error("sin catálogo");
-    CAT = cat.articulos; EST = (est && est.estados) || {}; PRE = pre || {};
+    CAT = cat.articulos; CATS = cat.categorias || []; EST = (est && est.estados) || {}; PRE = pre || {};
     ILEGIBLES = await sincronizar(comp);
     limpiarAplicados();
   }
@@ -196,7 +203,7 @@ dialog .acc{flex-direction:column}
     const chips = [["todos", "Todos"], ["disponible", "Disponibles"], ["apartado", "Apartados"], ["vendido", "Vendidos"], ["pausado", "En pausa"]];
     $("#app").innerHTML = `
       <header class="top"><div class="wrap">
-        <div class="fila"><h1>Centro de control</h1><button class="menu" id="bm" aria-label="Menú">☰</button></div>
+        <div class="fila"><h1>Centro de control</h1><span class="fila"><button class="b prim chico" id="bn">+ Artículo</button><button class="menu" id="bm" aria-label="Menú">☰</button></span></div>
         <div class="stats">
           <div class="stat"><b>${r.disponible}</b><span>Disponibles</span></div>
           <div class="stat"><b>${r.apartado}</b><span>Apartados</span></div>
@@ -215,6 +222,7 @@ dialog .acc{flex-direction:column}
     const qi = $("#q");
     qi.oninput = () => { busca = qi.value; const pos = qi.selectionStart; pintar(); const n = $("#q"); n.focus(); n.setSelectionRange(pos, pos); };
     $("#bm").onclick = menu;
+    $("#bn").onclick = () => (NUEVO.enviado ? pasosNuevo() : formNuevo());
     $("#app").querySelectorAll(".it").forEach(conectar);
     pintarBarra();
   }
@@ -358,6 +366,138 @@ dialog .acc{flex-direction:column}
     }, 12000);
   }
 
+  // ---------- artículo nuevo ----------
+  // La ficha viaja en un issue como los demás cambios; las fotos se adjuntan ahí mismo, en GitHub.
+  // Antes de adjuntarlas se rehacen aquí: pesan menos y pierden la ubicación (el issue es público).
+  const MAX_FOTOS = 10;
+  let NUEVO = lee(K_NUEVO, {});      // borrador: sobrevive si se cierra la página (las fotos no)
+  let FOTOS = [], sondeoN = null;    // [{file, url}]
+  const guardaN = () => guarda(K_NUEVO, NUEVO);
+  const borraN = () => { FOTOS.forEach((f) => URL.revokeObjectURL(f.url)); FOTOS = []; NUEVO = {}; clearInterval(sondeoN); guardaN(); };
+  const esIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  async function limpiarFoto(file, n) {
+    const u = URL.createObjectURL(file);
+    try {
+      const im = new Image(); im.src = u; await im.decode();
+      const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
+      const cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
+      cx.drawImage(im, 0, 0, cv.width, cv.height);
+      const b = await new Promise((ok) => cv.toBlob(ok, "image/jpeg", 0.85));
+      if (!b) throw new Error("sin imagen");
+      return new File([b], `articulo-${n}.jpg`, { type: "image/jpeg" });
+    } finally { URL.revokeObjectURL(u); }
+  }
+
+  function formNuevo(error) {
+    const d = $("#dlg"), v = NUEVO;
+    d.innerHTML = `<h2>Agregar artículo</h2><form class="fnuevo" id="fn" novalidate>
+      <label class="campo">Fotos (la primera es la portada)<input type="file" id="n-f" accept="image/*" multiple></label>
+      ${FOTOS.length ? `<div class="fotos">${FOTOS.map((f, i) => `<div><img src="${f.url}" alt="Foto ${i + 1}"><button type="button" data-qf="${i}" aria-label="Quitar foto ${i + 1}">×</button></div>`).join("")}</div>` : ""}
+      <label class="campo">Nombre<input name="titulo" maxlength="90" value="${esc(v.titulo)}" placeholder="Ej. Mesa de noche de madera" autocomplete="off"></label>
+      <div class="dos">
+        <label class="campo">Precio en dólares<input name="precio" type="number" inputmode="decimal" min="1" value="${esc(v.precio)}" placeholder="a consultar"></label>
+        <label class="campo">Piezas iguales<input name="unidades" type="number" inputmode="numeric" min="1" max="99" value="${esc(v.unidades || 1)}"></label>
+      </div>
+      <p class="nota" style="margin:-6px 0 0">Si hay más de una pieza, el precio es por cada una.</p>
+      <label class="campo">Categoría<select name="categoria"><option value="">Elige una…</option>${CATS.map((c) => `<option${v.categoria === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+      <label class="campo">Descripción<textarea name="descripcion" rows="3" maxlength="600" placeholder="Material, color, estado…">${esc(v.descripcion)}</textarea></label>
+      <label class="campo">Medidas y detalles (uno por línea)<textarea name="detalles" rows="3" maxlength="500" placeholder="Medidas: 90 × 60 cm">${esc(v.detalles)}</textarea></label>
+      ${error ? `<p class="err" role="alert">${esc(error)}</p>` : ""}
+      <div class="acc"><button type="button" class="b" id="n-x">Cerrar</button><button class="b azul">Continuar</button></div></form>`;
+    if (!d.open) d.showModal();
+    d.onclick = null;
+    const f = $("#fn");
+    const leer = () => { for (const k of ["titulo", "precio", "unidades", "categoria", "descripcion", "detalles"]) NUEVO[k] = f.elements[k].value; guardaN(); };
+    f.oninput = leer;
+    if (error) $(".err", d).scrollIntoView({ block: "nearest" });
+    $("#n-x").onclick = () => { leer(); d.close(); };
+    f.querySelectorAll("[data-qf]").forEach((b) => (b.onclick = () => { leer(); URL.revokeObjectURL(FOTOS[+b.dataset.qf].url); FOTOS.splice(+b.dataset.qf, 1); formNuevo(); }));
+    $("#n-f").onchange = async (ev) => {
+      leer();
+      const todos = [...ev.target.files], cabe = todos.slice(0, MAX_FOTOS - FOTOS.length);
+      let malas = 0;
+      toast("Preparando fotos…");
+      for (const x of cabe) {
+        try { const file = await limpiarFoto(x, FOTOS.length + 1); FOTOS.push({ file, url: URL.createObjectURL(file) }); } catch (e) { malas++; }
+      }
+      $("#toast").hidden = true;
+      if (d.open && $("#fn")) { leer(); formNuevo(malas ? `${malas} foto(s) no se pudieron abrir. Prueba con JPG.` : todos.length > cabe.length ? `Máximo ${MAX_FOTOS} fotos por artículo.` : ""); }
+    };
+    f.onsubmit = (ev) => {
+      ev.preventDefault(); leer();
+      const p = NUEVO.precio === "" ? null : +NUEVO.precio, u = +NUEVO.unidades;
+      if (!FOTOS.length) return formNuevo("Agrega al menos una foto.");
+      if (NUEVO.titulo.trim().length < 3) return formNuevo("Escribe el nombre del artículo.");
+      if (p != null && !(p > 0)) return formNuevo("El precio no es válido.");
+      if (!(Number.isInteger(u) && u >= 1 && u <= 99)) return formNuevo("Las piezas deben ser un número del 1 al 99.");
+      if (!NUEVO.categoria) return formNuevo("Elige una categoría.");
+      if (!NUEVO.id) NUEVO.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8).padEnd(6, "0");
+      guardaN(); pasosNuevo();
+    };
+  }
+
+  function urlNuevo() {
+    const lim = (s) => String(s || "").replace(/`/g, "'").trim();
+    const p = NUEVO.precio === "" || NUEVO.precio == null ? null : +NUEVO.precio;
+    const datos = { nuevo: { id: NUEVO.id, titulo: lim(NUEVO.titulo), categoria: NUEVO.categoria, precio: p, unidades: +NUEVO.unidades || 1,
+      descripcion: lim(NUEVO.descripcion), detalles: lim(NUEVO.detalles).split("\n").map((x) => x.trim()).filter(Boolean) } };
+    const cuerpo = `Artículo nuevo: **${datos.nuevo.titulo}** (${p == null ? "a consultar" : fmt(p)})\n\n\`\`\`json\n${JSON.stringify(datos)}\n\`\`\`\n\n📷 Agrega las fotos aquí abajo, espera a que terminen de subir y toca **Create**:\n\n`;
+    return `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(`[control] Artículo nuevo: ${datos.nuevo.titulo}`)}&body=${encodeURIComponent(cuerpo)}`;
+  }
+
+  async function bajarFotos() {
+    const files = FOTOS.map((f) => f.file);
+    if (esIOS && navigator.canShare && navigator.canShare({ files })) {
+      try { await navigator.share({ files }); } catch (e) { if (e.name !== "AbortError") toast("No se pudieron guardar las fotos.", true); }
+      return;
+    }
+    for (const f of FOTOS) {
+      const l = document.createElement("a"); l.href = f.url; l.download = f.file.name; l.click();
+      await new Promise((ok) => setTimeout(ok, 350));
+    }
+    toast("✓ Fotos descargadas (articulo-1.jpg, articulo-2.jpg…).");
+  }
+
+  function pasosNuevo() {
+    const d = $("#dlg"), n = FOTOS.length;
+    d.innerHTML = `<h2>${esc(NUEVO.titulo)}</h2>
+      <ol><li><b>Guarda las fotos listas.</b> ${esIOS ? "Toca «Guardar imágenes» en el menú que sale." : "Se descargan en tu equipo."} Son copias ligeras y <b>sin la ubicación de tu casa</b>.</li>
+      <li><b>Abre GitHub</b>, toca debajo del texto y adjunta esas fotos. Espera a que terminen de subir.</li>
+      <li>Toca el botón verde <b>Create</b> y regresa aquí.</li></ol>
+      <div class="acc">${n ? `<button class="b" id="p-f">1. Guardar ${n} ${n === 1 ? "foto" : "fotos"}</button>` : `<p class="nota" style="margin:0">Si no guardaste las fotos, toca «Editar» y elígelas otra vez.</p>`}
+        <a class="b azul" id="p-g" href="${esc(urlNuevo())}" target="_blank" rel="noopener">2. Abrir GitHub</a>
+        <button class="b" id="p-e">Editar</button><button class="b" id="p-d">Descartar artículo</button><button class="b" id="p-x">Cerrar</button></div>
+      ${NUEVO.enviado ? `<p class="espera">⏳ Esperando que se publique… tarda 1 o 2 minutos después de «Create».</p>` : ""}`;
+    if (!d.open) d.showModal();
+    d.scrollTop = 0; d.onclick = null;
+    if (n) $("#p-f").onclick = bajarFotos;
+    $("#p-g").onclick = () => { NUEVO.enviado = Date.now(); guardaN(); vigilarNuevo(); setTimeout(pasosNuevo, 0); };
+    $("#p-e").onclick = () => { NUEVO.enviado = 0; clearInterval(sondeoN); guardaN(); formNuevo(); };
+    $("#p-d").onclick = () => { if (confirm("¿Descartar este artículo?")) { borraN(); d.close(); } };
+    $("#p-x").onclick = () => d.close();
+  }
+
+  // ¿ya salió publicado? (se reconoce por su id)
+  async function revisarNuevo() {
+    if (!NUEVO.enviado) return clearInterval(sondeoN);
+    try { await cargar(); } catch (e) { return; }
+    const a = CAT.find((x) => x.id && x.id === NUEVO.id);
+    if (!a) return;
+    borraN(); if ($("#p-g")) $("#dlg").close();
+    pintar(); toast(`✓ «${a.titulo}» ya está publicado.`);
+  }
+  function vigilarNuevo() {
+    clearInterval(sondeoN);
+    const inicio = Date.now();
+    sondeoN = setInterval(() => {
+      if (Date.now() - inicio > 10 * 60e3) { clearInterval(sondeoN); return toast("Todavía no veo el artículo publicado. Toca «+ Artículo» para revisar los pasos.", true); }
+      revisarNuevo();
+    }, 12000);
+  }
+
   // ---------- menú ----------
   function exportarCSV() {
     const filas = [["Artículo", "Estado", "Precio", "Comprador", "Teléfono", "Precio vendido", "Piezas", "Fecha", "Pagado", "Entregado", "Notas"]];
@@ -417,10 +557,11 @@ dialog .acc{flex-direction:column}
     d.onclick = (ev) => { if (ev.target === d) d.close(); };
   }
 
-  iniciarClave().then(cargar).then(() => { pintar(); if (PEND.enviado && nPend()) vigilar(); })
+  iniciarClave().then(cargar).then(() => { pintar(); if (PEND.enviado && nPend()) vigilar(); if (NUEVO.enviado) { vigilarNuevo(); revisarNuevo(); } })
     .catch(() => ($("#app").innerHTML = `<div class="wrap vacio">No se pudo cargar. Revisa tu internet.<br><br><button class="b" onclick="location.reload()">Reintentar</button></div>`));
   // al volver de GitHub, revisar de inmediato
   document.addEventListener("visibilitychange", async () => {
+    if (document.visibilityState === "visible" && NUEVO.enviado) revisarNuevo();
     if (document.visibilityState === "visible" && PEND.enviado) { try { await cargar(); pintar(); } catch (e) {} }
   });
 })();

@@ -18,6 +18,10 @@
    {
     "nombre": "Katherine",
     "whatsapp": "+52 55 7963 3653"
+   },
+   {
+    "nombre": "Andrea",
+    "whatsapp": "+58 424 244 6230"
    }
   ]
  },
@@ -75,6 +79,92 @@
    ]
   },
   {
+   "slug": "mesa-tv-vidrio",
+   "titulo": "Mesa de vidrio para TV",
+   "categoria": "Sala",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Mesa para televisor de vidrio con patas metálicas y repisa inferior. No incluye lo que está encima.",
+   "detalles": [
+    "Vidrio y metal"
+   ],
+   "_img": [
+    "mesa-tv-vidrio-1"
+   ]
+  },
+  {
+   "slug": "mesa-tope-piedra",
+   "titulo": "Mesa con tope de piedra",
+   "categoria": "Sala",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Mesa rectangular con tope grueso de piedra clara y base de hierro oscuro.",
+   "detalles": [
+    "Tope de piedra",
+    "Base de hierro"
+   ],
+   "_img": [
+    "mesa-tope-piedra-1",
+    "mesa-tope-piedra-2"
+   ]
+  },
+  {
+   "slug": "mesa-centro-cuadrada",
+   "titulo": "Mesa de centro cuadrada oscura",
+   "categoria": "Sala",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Mesa de centro grande y cuadrada en tono oscuro, con un espacio hundido en el centro para adornos.",
+   "detalles": [],
+   "_img": [
+    "mesa-centro-cuadrada-1",
+    "mesa-centro-cuadrada-2"
+   ]
+  },
+  {
+   "slug": "sofa-rayas",
+   "titulo": "Sofá de rayas",
+   "categoria": "Sala",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Sofá de dos cojines tapizado en tela de rayas claras, con brazos redondeados.",
+   "detalles": [],
+   "_img": [
+    "sofa-rayas-1"
+   ]
+  },
+  {
+   "slug": "sillon-reclinable-beige",
+   "titulo": "Sillón reclinable beige",
+   "categoria": "Sala",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Sillón reclinable amplio y acolchado, en color beige.",
+   "detalles": [
+    "Reclinable"
+   ],
+   "_img": [
+    "sillon-reclinable-beige-1",
+    "sillon-reclinable-beige-2"
+   ]
+  },
+  {
+   "slug": "baul-madera-herrajes",
+   "titulo": "Baúl de madera con herrajes",
+   "categoria": "Sala",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Baúl rústico de madera con bisagras, asas y herrajes de hierro. Sirve también como mesa de centro.",
+   "detalles": [
+    "Herrajes de hierro"
+   ],
+   "_img": [
+    "baul-madera-herrajes-1",
+    "baul-madera-herrajes-2",
+    "baul-madera-herrajes-3"
+   ]
+  },
+  {
    "slug": "comedor-extensible",
    "titulo": "Comedor extensible de madera con vidrio y sillas",
    "categoria": "Comedor",
@@ -105,6 +195,64 @@
    ]
   },
   {
+   "slug": "aparadores-madera",
+   "titulo": "Aparadores de madera con patas de acero",
+   "categoria": "Comedor",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Dos aparadores que van uno al lado del otro, en madera de veta marcada con puertas, repisas interiores y base metálica. Tienen desgaste en la parte baja de las puertas (ver fotos).",
+   "detalles": [
+    "2 piezas",
+    "Repisas interiores",
+    "Con desgaste en la parte baja"
+   ],
+   "_img": [
+    "aparadores-madera-1",
+    "aparadores-madera-2",
+    "aparadores-madera-3",
+    "aparadores-madera-4",
+    "aparadores-madera-5",
+    "aparadores-madera-6",
+    "aparadores-madera-7",
+    "aparadores-madera-8"
+   ]
+  },
+  {
+   "slug": "mesa-reuniones-madera",
+   "titulo": "Mesa grande de comedor o reuniones",
+   "categoria": "Comedor",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Mesa grande en madera de veta marcada con base metálica, para comedor o sala de reuniones. Tiene marcas de uso en el tope (ver fotos). Las sillas se venden aparte.",
+   "detalles": [
+    "Con marcas de uso en el tope",
+    "No incluye las sillas"
+   ],
+   "_img": [
+    "mesa-reuniones-madera-1",
+    "mesa-reuniones-madera-2",
+    "mesa-reuniones-madera-3"
+   ]
+  },
+  {
+   "slug": "sillas-herman-miller",
+   "titulo": "Sillas Herman Miller",
+   "categoria": "Comedor",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Sillas Herman Miller originales, con estructura de aluminio y tapizado claro acanalado. Tienen el sello de la marca en la estructura (ver foto).",
+   "detalles": [
+    "Marca Herman Miller",
+    "Estructura de aluminio"
+   ],
+   "_img": [
+    "sillas-herman-miller-1",
+    "sillas-herman-miller-2",
+    "sillas-herman-miller-3",
+    "sillas-herman-miller-4"
+   ]
+  },
+  {
    "slug": "muebles-cuarto-modulares",
    "titulo": "Juego de muebles modulares para cuarto",
    "categoria": "Habitación",
@@ -118,6 +266,167 @@
     "muebles-cuarto-modulares-1",
     "muebles-cuarto-modulares-2",
     "muebles-cuarto-modulares-3"
+   ]
+  },
+  {
+   "slug": "mesas-de-noche-negras",
+   "titulo": "Mesas de noche negras",
+   "categoria": "Habitación",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Mesas de noche negras de dos gavetas, de líneas rectas.",
+   "detalles": [
+    "2 gavetas cada una"
+   ],
+   "_img": [
+    "mesas-de-noche-negras-1",
+    "mesas-de-noche-negras-2"
+   ]
+  },
+  {
+   "slug": "comoda-ratan",
+   "titulo": "Cómoda ancha de ratán",
+   "categoria": "Habitación",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Cómoda ancha en ratán oscuro tejido, con 7 gavetas y 2 puertas al centro. Una gaveta tiene un pedazo del tejido desprendido (ver foto).",
+   "detalles": [
+    "7 gavetas y 2 puertas",
+    "Con detalle en una gaveta"
+   ],
+   "_img": [
+    "comoda-ratan-1"
+   ]
+  },
+  {
+   "slug": "mesa-de-noche-ratan",
+   "titulo": "Mesa de noche de ratán",
+   "categoria": "Habitación",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Mesa de noche en ratán oscuro tejido, con dos gavetas y tiradores metálicos.",
+   "detalles": [
+    "2 gavetas"
+   ],
+   "_img": [
+    "mesa-de-noche-ratan-1",
+    "mesa-de-noche-ratan-2"
+   ]
+  },
+  {
+   "slug": "espejo-ratan",
+   "titulo": "Espejo con marco de ratán",
+   "categoria": "Habitación",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Espejo rectangular de pared con marco de ratán oscuro y panel tejido.",
+   "detalles": [],
+   "_img": [
+    "espejo-ratan-1"
+   ]
+  },
+  {
+   "slug": "mueble-tv-gavetas",
+   "titulo": "Mueble bajo para TV con gavetas",
+   "categoria": "Habitación",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Mueble bajo color madera con dos gavetas (una azul) y dos espacios abiertos.",
+   "detalles": [
+    "2 gavetas"
+   ],
+   "_img": [
+    "mueble-tv-gavetas-1"
+   ]
+  },
+  {
+   "slug": "biblioteca-colores",
+   "titulo": "Biblioteca infantil de colores",
+   "categoria": "Habitación",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Biblioteca de madera en rojo, azul, amarillo y verde, con repisas al frente y repisas laterales.",
+   "detalles": [
+    "Repisas al frente y al costado"
+   ],
+   "_img": [
+    "biblioteca-colores-1",
+    "biblioteca-colores-2",
+    "biblioteca-colores-3",
+    "biblioteca-colores-4"
+   ]
+  },
+  {
+   "slug": "aplique-pared-azul",
+   "titulo": "Lámpara de pared azul",
+   "categoria": "Habitación",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Lámpara de pared en media luna, de vidrio esmerilado con borde azul y detalles de colores.",
+   "detalles": [],
+   "_img": [
+    "aplique-pared-azul-1",
+    "aplique-pared-azul-2"
+   ]
+  },
+  {
+   "slug": "gavetero-alto",
+   "titulo": "Gavetero alto con puerta",
+   "categoria": "Habitación",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Gavetero alto en tono madera, con 5 gavetas y una puerta lateral.",
+   "detalles": [
+    "5 gavetas y 1 puerta"
+   ],
+   "_img": [
+    "gavetero-alto-1"
+   ]
+  },
+  {
+   "slug": "comodas-bajas",
+   "titulo": "Cómodas bajas de madera",
+   "categoria": "Habitación",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Cómodas bajas en tono madera, con gavetas y tiradores oscuros. Van una al lado de la otra.",
+   "detalles": [
+    "Con gavetas"
+   ],
+   "_img": [
+    "comodas-bajas-1",
+    "comodas-bajas-2"
+   ]
+  },
+  {
+   "slug": "mueble-repisas-gavetas",
+   "titulo": "Mueble de madera con repisas y gavetas",
+   "categoria": "Habitación",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Mueble alto de madera oscura: repisas y divisiones arriba, 6 gavetas con tiradores metálicos abajo. No incluye el contenido.",
+   "detalles": [
+    "6 gavetas"
+   ],
+   "_img": [
+    "mueble-repisas-gavetas-1"
+   ]
+  },
+  {
+   "slug": "bases-cama-colflex",
+   "titulo": "Par de bases tipo box ColFlex",
+   "categoria": "Habitación",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Dos bases tipo box marca ColFlex, modelo Big Box, con patas metálicas.",
+   "detalles": [
+    "2 piezas",
+    "Marca ColFlex"
+   ],
+   "_img": [
+    "bases-cama-colflex-1",
+    "bases-cama-colflex-2",
+    "bases-cama-colflex-3"
    ]
   },
   {
@@ -159,15 +468,20 @@
    ]
   },
   {
-   "slug": "cuadro-virgen",
-   "titulo": "Cuadro de la Virgen en panel vertical",
-   "categoria": "Arte",
-   "precio": 80,
-   "precio_lista": 80,
-   "descripcion": "Pintura de la Virgen en panel vertical alargado, con aureola dorada.",
-   "detalles": [],
+   "slug": "reloj-atmos-lecoultre",
+   "titulo": "Reloj de mesa Atmos LeCoultre",
+   "categoria": "Hogar",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Reloj de mesa Atmos de LeCoultre, con caja dorada y carátula decorada con barcos. El vidrio trasero está rajado (ver foto).",
+   "detalles": [
+    "Marca LeCoultre, modelo Atmos",
+    "Vidrio trasero rajado"
+   ],
    "_img": [
-    "cuadro-virgen-1"
+    "reloj-atmos-lecoultre-1",
+    "reloj-atmos-lecoultre-2",
+    "reloj-atmos-lecoultre-3"
    ]
   },
   {
@@ -218,7 +532,7 @@
    "slug": "cuadros-mercado-par",
    "titulo": "Par de cuadros verticales de mercado",
    "categoria": "Arte",
-   "precio": 30,
+   "precio": 70,
    "precio_lista": 30,
    "descripcion": "Dos pinturas verticales alargadas con escenas de mercado, frutas y cestas. Se venden juntas.",
    "detalles": [
@@ -226,6 +540,138 @@
    ],
    "_img": [
     "cuadros-mercado-par-1"
+   ]
+  },
+  {
+   "slug": "cuadro-fondo-marino",
+   "titulo": "Cuadro de fondo marino",
+   "categoria": "Arte",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Pintura de un arrecife con peces y corales de colores, con marco.",
+   "detalles": [
+    "Con marco"
+   ],
+   "_img": [
+    "cuadro-fondo-marino-1"
+   ]
+  },
+  {
+   "slug": "cuadro-abstracto-horizontal",
+   "titulo": "Cuadro abstracto horizontal",
+   "categoria": "Arte",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Pintura abstracta alargada en blanco, negro, verde y rojo, con marco.",
+   "detalles": [
+    "Con marco"
+   ],
+   "_img": [
+    "cuadro-abstracto-horizontal-1"
+   ]
+  },
+  {
+   "slug": "panuelo-picasso",
+   "titulo": "Pañuelo enmarcado estilo Picasso",
+   "categoria": "Arte",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Pañuelo de tela con una figura al estilo de Picasso, enmarcado entre vidrios con marco de madera. Es una reproducción en tela.",
+   "detalles": [
+    "Con marco y vidrio"
+   ],
+   "_img": [
+    "panuelo-picasso-1"
+   ]
+  },
+  {
+   "slug": "cuadro-virgen",
+   "titulo": "Cuadro de la Virgen en panel vertical",
+   "categoria": "Arte",
+   "precio": 150,
+   "precio_lista": 80,
+   "descripcion": "Pintura de la Virgen en panel vertical alargado, con aureola dorada.",
+   "detalles": [],
+   "_img": [
+    "cuadro-virgen-1"
+   ]
+  },
+  {
+   "slug": "cuadro-aerografo-figuras",
+   "titulo": "Cuadro abstracto con aerógrafo (figuras)",
+   "categoria": "Arte",
+   "precio": 280,
+   "precio_lista": 60,
+   "descripcion": "Obra abstracta hecha con aerógrafo en tonos grises con figuras geométricas y toques de color, firmada, con marco negro.",
+   "detalles": [
+    "Firmado",
+    "Con marco"
+   ],
+   "_img": [
+    "cuadro-aerografo-figuras-1"
+   ]
+  },
+  {
+   "slug": "lavadora-whirlpool",
+   "titulo": "Lavadora Whirlpool",
+   "categoria": "Electrodomésticos",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Lavadora Whirlpool blanca de carga superior.",
+   "detalles": [
+    "Carga superior"
+   ],
+   "_img": [
+    "lavadora-whirlpool-1",
+    "lavadora-whirlpool-2"
+   ]
+  },
+  {
+   "slug": "secadora-whirlpool",
+   "titulo": "Secadora Whirlpool",
+   "categoria": "Electrodomésticos",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Secadora Whirlpool blanca de carga frontal.",
+   "detalles": [
+    "Carga frontal"
+   ],
+   "_img": [
+    "secadora-whirlpool-1",
+    "secadora-whirlpool-2"
+   ]
+  },
+  {
+   "slug": "nevera-lg",
+   "titulo": "Nevera LG de dos puertas",
+   "categoria": "Electrodomésticos",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Nevera LG con congelador al lado y dispensador en la puerta. Tiene pintura saltada debajo del dispensador y un detalle en la puerta (ver fotos).",
+   "detalles": [
+    "Modelo GS90T64CEF, 692 litros",
+    "Medidas: 89 × 88 × 175 cm",
+    "Corriente 115 V",
+    "Con detalles de pintura"
+   ],
+   "_img": [
+    "nevera-lg-1",
+    "nevera-lg-2",
+    "nevera-lg-3"
+   ]
+  },
+  {
+   "slug": "microondas-samsung",
+   "titulo": "Microondas Samsung",
+   "categoria": "Electrodomésticos",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Microondas Samsung blanco con puerta negra y panel digital.",
+   "detalles": [
+    "Panel digital"
+   ],
+   "_img": [
+    "microondas-samsung-1"
    ]
   },
   {
@@ -271,7 +717,7 @@
    "slug": "archivero-4-gavetas",
    "titulo": "Archivero de 4 gavetas con ruedas",
    "categoria": "Oficina",
-   "precio": 40,
+   "precio": 30,
    "precio_lista": 40,
    "descripcion": "Archivero negro de 4 gavetas con ruedas. Tiene detalles de uso en la superficie.",
    "detalles": [
@@ -300,6 +746,21 @@
    ]
   },
   {
+   "slug": "mesa-ratan-vidrio",
+   "titulo": "Mesa de ratán con tope de vidrio",
+   "categoria": "Oficina",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Mesa rectangular con base de ratán oscuro y tope de vidrio ahumado. Sirve como escritorio.",
+   "detalles": [
+    "Tope de vidrio"
+   ],
+   "_img": [
+    "mesa-ratan-vidrio-1",
+    "mesa-ratan-vidrio-2"
+   ]
+  },
+  {
    "slug": "mesa-redonda-base-azul",
    "titulo": "Mesa redonda con base azul",
    "categoria": "Terraza",
@@ -317,7 +778,7 @@
    "slug": "sillas-hierro-jardin",
    "titulo": "Silla de hierro para jardín",
    "categoria": "Terraza",
-   "precio": 20,
+   "precio": 17,
    "precio_lista": 20,
    "por_unidad": true,
    "unidades": 2,
@@ -329,6 +790,40 @@
    "_img": [
     "sillas-hierro-jardin-1",
     "sillas-hierro-jardin-2"
+   ]
+  },
+  {
+   "slug": "taburetes-azules",
+   "titulo": "Par de taburetes azules",
+   "categoria": "Terraza",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Dos taburetes altos en color azul con asiento redondo tapizado en tela de rayas.",
+   "detalles": [
+    "2 piezas"
+   ],
+   "_img": [
+    "taburetes-azules-1"
+   ]
+  },
+  {
+   "slug": "sala-mimbre",
+   "titulo": "Juego de sala de mimbre para terraza",
+   "categoria": "Terraza",
+   "precio": 350,
+   "precio_lista": 350,
+   "descripcion": "Juego de sala de mimbre en tono café: sofá de 2 puestos, 2 sillones amplios y mesa de centro con tope de vidrio. Cojines en tela azul con estampado.",
+   "detalles": [
+    "Sofá de 2 puestos + 2 sillones + mesa de centro",
+    "Mesa con tope de vidrio",
+    "Incluye cojines"
+   ],
+   "_img": [
+    "sala-mimbre-1",
+    "sala-mimbre-2",
+    "sala-mimbre-3",
+    "sala-mimbre-4",
+    "sala-mimbre-5"
    ]
   },
   {
@@ -344,14 +839,30 @@
    "_img": [
     "enciclopedias-lote-1",
     "enciclopedias-lote-2",
-    "enciclopedias-lote-3"
+    "enciclopedias-lote-3",
+    "enciclopedias-lote-4",
+    "enciclopedias-lote-5"
+   ]
+  },
+  {
+   "slug": "remolque-motos",
+   "titulo": "Remolque para motos",
+   "categoria": "Otros",
+   "precio": null,
+   "precio_lista": null,
+   "descripcion": "Remolque metálico blanco con tres canales para motos y guardabarros.",
+   "detalles": [
+    "3 canales"
+   ],
+   "_img": [
+    "remolque-motos-1"
    ]
   },
   {
    "slug": "sofa-l-gris",
    "titulo": "Sofá en L gris claro",
    "categoria": "Sala",
-   "precio": null,
+   "precio": 800,
    "precio_lista": null,
    "descripcion": "Sofá en L tapizado en tela gris claro, con cojines.",
    "detalles": [
@@ -365,7 +876,7 @@
    "slug": "atril-madera",
    "titulo": "Atril de madera de pie",
    "categoria": "Hogar",
-   "precio": null,
+   "precio": 70,
    "precio_lista": null,
    "descripcion": "Atril de pie en madera oscura torneada, con base de tres patas.",
    "detalles": [],
@@ -377,7 +888,7 @@
    "slug": "floreros-redondos-vidrio",
    "titulo": "Par de floreros redondos de vidrio",
    "categoria": "Hogar",
-   "precio": null,
+   "precio": 20,
    "precio_lista": null,
    "descripcion": "Dos floreros redondos de vidrio transparente, uno con piedras decorativas.",
    "detalles": [
@@ -391,7 +902,7 @@
    "slug": "florero-vidrio-piedras",
    "titulo": "Florero de vidrio con piedras",
    "categoria": "Hogar",
-   "precio": null,
+   "precio": 20,
    "precio_lista": null,
    "descripcion": "Florero ancho de vidrio transparente con piedras decorativas.",
    "detalles": [],
@@ -418,7 +929,7 @@
    "slug": "cuadro-abstracto-ocre",
    "titulo": "Cuadro abstracto en tonos ocre",
    "categoria": "Arte",
-   "precio": 100,
+   "precio": 250,
    "precio_lista": 100,
    "descripcion": "Pintura abstracta cuadrada en tonos ocre y marrón, firmada, con marco.",
    "detalles": [
@@ -438,30 +949,14 @@
    "descripcion": "Pintura moderna de un caballo estilizado sobre fondo naranja y rojo, con textura.",
    "detalles": [],
    "_img": [
-    "cuadro-caballo-1",
-    "cuadro-caballo-2"
-   ]
-  },
-  {
-   "slug": "cuadro-aerografo-figuras",
-   "titulo": "Cuadro abstracto con aerógrafo (figuras)",
-   "categoria": "Arte",
-   "precio": 280,
-   "precio_lista": 60,
-   "descripcion": "Obra abstracta hecha con aerógrafo en tonos grises con figuras geométricas y toques de color, firmada, con marco negro.",
-   "detalles": [
-    "Firmado",
-    "Con marco"
-   ],
-   "_img": [
-    "cuadro-aerografo-figuras-1"
+    "cuadro-caballo-1"
    ]
   },
   {
    "slug": "cuadro-marco-dorado",
    "titulo": "Cuadro pequeño con marco dorado",
    "categoria": "Arte",
-   "precio": null,
+   "precio": 100,
    "precio_lista": null,
    "descripcion": "Pintura pequeña de trazos expresivos en tonos rojos, ocres y negros, con marco ancho tallado en dorado envejecido.",
    "detalles": [
@@ -473,30 +968,10 @@
    ]
   },
   {
-   "slug": "sala-mimbre",
-   "titulo": "Juego de sala de mimbre para terraza",
-   "categoria": "Terraza",
-   "precio": 350,
-   "precio_lista": 350,
-   "descripcion": "Juego de sala de mimbre en tono café: sofá de 2 puestos, 2 sillones amplios y mesa de centro con tope de vidrio. Cojines en tela azul con estampado.",
-   "detalles": [
-    "Sofá de 2 puestos + 2 sillones + mesa de centro",
-    "Mesa con tope de vidrio",
-    "Incluye cojines"
-   ],
-   "_img": [
-    "sala-mimbre-1",
-    "sala-mimbre-2",
-    "sala-mimbre-3",
-    "sala-mimbre-4",
-    "sala-mimbre-5"
-   ]
-  },
-  {
    "slug": "sala-exterior-madera",
    "titulo": "Juego de sala de madera para exterior",
    "categoria": "Terraza",
-   "precio": null,
+   "precio": 500,
    "precio_lista": null,
    "descripcion": "Sofá y sillón de madera maciza con brazos anchos y cojines en tela beige.",
    "detalles": [
@@ -513,7 +988,7 @@
    "slug": "sillas-plegables-madera",
    "titulo": "Sillas plegables de madera",
    "categoria": "Terraza",
-   "precio": null,
+   "precio": 300,
    "precio_lista": null,
    "descripcion": "Juego de sillas plegables de madera oscura, con asiento de listones.",
    "detalles": [],

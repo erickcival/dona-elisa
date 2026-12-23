@@ -62,6 +62,9 @@ def cargar():
             continue
         fotos = [f for f in d.iterdir() if f.suffix.lower() in EXT and f.stem not in ocultar
                  and nfc((d.relative_to(RAIZ) / f.stem).as_posix()) not in referidas]
+        if rel == "Fotos":   # fotos sueltas por ordenar: se avisan, no son un artículo
+            avisos += [f"FOTO SIN ORDENAR (no publicada): {f.name}" for f in fotos]
+            continue
         if fotos:
             items.append({"carpeta": rel, "titulo": re.sub(r"^\d+\.\s*", "", d.name),
                           "categoria": "Otros", "precio": None,

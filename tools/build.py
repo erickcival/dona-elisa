@@ -403,8 +403,13 @@ def acciones(cfg, a):
     return f'<div class="acciones" data-wa="{esc(wa_link(cfg, a) or "")}">{boton(cfg, a)}{agregar(a)}</div>'
 
 
+def con_version(raiz, archivo):
+    """archivo?v=<huella>: si cambia, el navegador baja el nuevo en vez de usar el que tenía guardado."""
+    return f"{raiz}{archivo}?v={hashlib.md5((SITIO / archivo).read_bytes()).hexdigest()[:8]}"
+
+
 def scripts(raiz):
-    return f'<script src="{raiz}datos.js"></script><script src="{raiz}carrito.js"></script>'
+    return f'<script src="{con_version(raiz, "datos.js")}"></script><script src="{con_version(raiz, "carrito.js")}"></script>'
 
 
 def precio_html(cfg, a):
@@ -431,7 +436,7 @@ def head(cfg, titulo, desc, img, url, raiz):
 <meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{esc(url)}">
 {f'<meta property="og:image" content="{esc(img)}"><meta property="og:image:width" content="1400"><meta name="twitter:card" content="summary_large_image">' if img else ''}
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
-{FONTS}<link rel="stylesheet" href="{raiz}estilo.css"></head><body>"""
+{FONTS}<link rel="stylesheet" href="{con_version(raiz, "estilo.css")}"></head><body>"""
 
 
 def meta_pills(cfg):

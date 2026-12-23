@@ -35,7 +35,7 @@
       if (!a || a.closest(".elige")) return;
       e.preventDefault();
       const href = a.href;
-      el.innerHTML = `<h2>¿A quién le escribes?</h2><p>Cualquiera de los dos te atiende por WhatsApp.</p>` +
+      el.innerHTML = `<h2>¿A quién le escribes?</h2><p>Cualquiera te atiende por WhatsApp.</p>` +
         CONTACTOS.map((c) => `<a class="btn" target="_blank" rel="noopener" href="${esc(href.replace(/wa\.me\/\d+/, "wa.me/" + c.num))}">${WA_SVG} ${esc(c.nombre)} <small>${esc(c.tel)}</small></a>`).join("") +
         `<button type="button" class="cerrar">Cancelar</button>`;
       el.querySelector(".cerrar").onclick = () => el.close();

@@ -82,8 +82,8 @@
    "slug": "mesa-tv-vidrio",
    "titulo": "Mesa de vidrio para TV",
    "categoria": "Sala",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 40,
+   "precio_lista": 40,
    "descripcion": "Mesa para televisor de vidrio con patas metálicas y repisa inferior. No incluye lo que está encima.",
    "detalles": [
     "Vidrio y metal"
@@ -96,8 +96,8 @@
    "slug": "mesa-tope-piedra",
    "titulo": "Mesa con tope de piedra",
    "categoria": "Sala",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 120,
+   "precio_lista": 120,
    "descripcion": "Mesa rectangular con tope grueso de piedra clara y base de hierro oscuro.",
    "detalles": [
     "Tope de piedra",
@@ -112,8 +112,8 @@
    "slug": "mesa-centro-cuadrada",
    "titulo": "Mesa de centro cuadrada oscura",
    "categoria": "Sala",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 100,
+   "precio_lista": 100,
    "descripcion": "Mesa de centro grande y cuadrada en tono oscuro, con un espacio hundido en el centro para adornos.",
    "detalles": [],
    "_img": [
@@ -125,8 +125,8 @@
    "slug": "sofa-rayas",
    "titulo": "Sofá de rayas",
    "categoria": "Sala",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 180,
+   "precio_lista": 180,
    "descripcion": "Sofá de dos cojines tapizado en tela de rayas claras, con brazos redondeados.",
    "detalles": [],
    "_img": [
@@ -137,8 +137,8 @@
    "slug": "sillon-reclinable-beige",
    "titulo": "Sillón reclinable beige",
    "categoria": "Sala",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 180,
+   "precio_lista": 180,
    "descripcion": "Sillón reclinable amplio y acolchado, en color beige.",
    "detalles": [
     "Reclinable"
@@ -152,8 +152,8 @@
    "slug": "baul-madera-herrajes",
    "titulo": "Baúl de madera con herrajes",
    "categoria": "Sala",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 120,
+   "precio_lista": 120,
    "descripcion": "Baúl rústico de madera con bisagras, asas y herrajes de hierro. Sirve también como mesa de centro.",
    "detalles": [
     "Herrajes de hierro"
@@ -272,8 +272,8 @@
    "slug": "mesas-de-noche-negras",
    "titulo": "Mesas de noche negras",
    "categoria": "Habitación",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 80,
+   "precio_lista": 80,
    "descripcion": "Mesas de noche negras de dos gavetas, de líneas rectas.",
    "detalles": [
     "2 gavetas cada una"
@@ -287,8 +287,8 @@
    "slug": "comoda-ratan",
    "titulo": "Cómoda ancha de ratán",
    "categoria": "Habitación",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 150,
+   "precio_lista": 150,
    "descripcion": "Cómoda ancha en ratán oscuro tejido, con 7 gavetas y 2 puertas al centro. Una gaveta tiene un pedazo del tejido desprendido (ver foto).",
    "detalles": [
     "7 gavetas y 2 puertas",
@@ -302,8 +302,8 @@
    "slug": "mesa-de-noche-ratan",
    "titulo": "Mesa de noche de ratán",
    "categoria": "Habitación",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 50,
+   "precio_lista": 50,
    "descripcion": "Mesa de noche en ratán oscuro tejido, con dos gavetas y tiradores metálicos.",
    "detalles": [
     "2 gavetas"
@@ -317,8 +317,8 @@
    "slug": "espejo-ratan",
    "titulo": "Espejo con marco de ratán",
    "categoria": "Habitación",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 50,
+   "precio_lista": 50,
    "descripcion": "Espejo rectangular de pared con marco de ratán oscuro y panel tejido.",
    "detalles": [],
    "_img": [
@@ -329,8 +329,8 @@
    "slug": "mueble-tv-gavetas",
    "titulo": "Mueble bajo para TV con gavetas",
    "categoria": "Habitación",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 40,
+   "precio_lista": 40,
    "descripcion": "Mueble bajo color madera con dos gavetas (una azul) y dos espacios abiertos.",
    "detalles": [
     "2 gavetas"
@@ -343,8 +343,8 @@
    "slug": "biblioteca-colores",
    "titulo": "Biblioteca infantil de colores",
    "categoria": "Habitación",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 80,
+   "precio_lista": 80,
    "descripcion": "Biblioteca de madera en rojo, azul, amarillo y verde, con repisas al frente y repisas laterales.",
    "detalles": [
     "Repisas al frente y al costado"
@@ -360,8 +360,8 @@
    "slug": "aplique-pared-azul",
    "titulo": "Lámpara de pared azul",
    "categoria": "Habitación",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 15,
+   "precio_lista": 15,
    "descripcion": "Lámpara de pared en media luna, de vidrio esmerilado con borde azul y detalles de colores.",
    "detalles": [],
    "_img": [
@@ -373,8 +373,8 @@
    "slug": "gavetero-alto",
    "titulo": "Gavetero alto con puerta",
    "categoria": "Habitación",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 100,
+   "precio_lista": 100,
    "descripcion": "Gavetero alto en tono madera, con 5 gavetas y una puerta lateral.",
    "detalles": [
     "5 gavetas y 1 puerta"
@@ -387,8 +387,8 @@
    "slug": "comodas-bajas",
    "titulo": "Cómodas bajas de madera",
    "categoria": "Habitación",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 180,
+   "precio_lista": 180,
    "descripcion": "Cómodas bajas en tono madera, con gavetas y tiradores oscuros. Van una al lado de la otra.",
    "detalles": [
     "Con gavetas"
@@ -402,8 +402,8 @@
    "slug": "mueble-repisas-gavetas",
    "titulo": "Mueble de madera con repisas y gavetas",
    "categoria": "Habitación",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 150,
+   "precio_lista": 150,
    "descripcion": "Mueble alto de madera oscura: repisas y divisiones arriba, 6 gavetas con tiradores metálicos abajo. No incluye el contenido.",
    "detalles": [
     "6 gavetas"
@@ -416,8 +416,8 @@
    "slug": "bases-cama-colflex",
    "titulo": "Par de bases tipo box ColFlex",
    "categoria": "Habitación",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 100,
+   "precio_lista": 100,
    "descripcion": "Dos bases tipo box marca ColFlex, modelo Big Box, con patas metálicas.",
    "detalles": [
     "2 piezas",
@@ -546,8 +546,8 @@
    "slug": "cuadro-fondo-marino",
    "titulo": "Cuadro de fondo marino",
    "categoria": "Arte",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 80,
+   "precio_lista": 80,
    "descripcion": "Pintura de un arrecife con peces y corales de colores, con marco.",
    "detalles": [
     "Con marco"
@@ -560,8 +560,8 @@
    "slug": "cuadro-abstracto-horizontal",
    "titulo": "Cuadro abstracto horizontal",
    "categoria": "Arte",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 40,
+   "precio_lista": 40,
    "descripcion": "Pintura abstracta alargada en blanco, negro, verde y rojo, con marco.",
    "detalles": [
     "Con marco"
@@ -574,8 +574,8 @@
    "slug": "panuelo-picasso",
    "titulo": "Pañuelo enmarcado estilo Picasso",
    "categoria": "Arte",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 50,
+   "precio_lista": 50,
    "descripcion": "Pañuelo de tela con una figura al estilo de Picasso, enmarcado entre vidrios con marco de madera. Es una reproducción en tela.",
    "detalles": [
     "Con marco y vidrio"
@@ -615,8 +615,8 @@
    "slug": "lavadora-whirlpool",
    "titulo": "Lavadora Whirlpool",
    "categoria": "Electrodomésticos",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 220,
+   "precio_lista": 220,
    "descripcion": "Lavadora Whirlpool blanca de carga superior.",
    "detalles": [
     "Carga superior"
@@ -630,8 +630,8 @@
    "slug": "secadora-whirlpool",
    "titulo": "Secadora Whirlpool",
    "categoria": "Electrodomésticos",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 200,
+   "precio_lista": 200,
    "descripcion": "Secadora Whirlpool blanca de carga frontal.",
    "detalles": [
     "Carga frontal"
@@ -645,8 +645,8 @@
    "slug": "nevera-lg",
    "titulo": "Nevera LG de dos puertas",
    "categoria": "Electrodomésticos",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 300,
+   "precio_lista": 300,
    "descripcion": "Nevera LG con congelador al lado y dispensador en la puerta. Tiene pintura saltada debajo del dispensador y un detalle en la puerta (ver fotos).",
    "detalles": [
     "Modelo GS90T64CEF, 692 litros",
@@ -664,8 +664,8 @@
    "slug": "microondas-samsung",
    "titulo": "Microondas Samsung",
    "categoria": "Electrodomésticos",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 70,
+   "precio_lista": 70,
    "descripcion": "Microondas Samsung blanco con puerta negra y panel digital.",
    "detalles": [
     "Panel digital"
@@ -749,8 +749,8 @@
    "slug": "mesa-ratan-vidrio",
    "titulo": "Mesa de ratán con tope de vidrio",
    "categoria": "Oficina",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 70,
+   "precio_lista": 70,
    "descripcion": "Mesa rectangular con base de ratán oscuro y tope de vidrio ahumado. Sirve como escritorio.",
    "detalles": [
     "Tope de vidrio"
@@ -796,8 +796,8 @@
    "slug": "taburetes-azules",
    "titulo": "Par de taburetes azules",
    "categoria": "Terraza",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 50,
+   "precio_lista": 50,
    "descripcion": "Dos taburetes altos en color azul con asiento redondo tapizado en tela de rayas.",
    "detalles": [
     "2 piezas"
@@ -848,8 +848,8 @@
    "slug": "remolque-motos",
    "titulo": "Remolque para motos",
    "categoria": "Otros",
-   "precio": null,
-   "precio_lista": null,
+   "precio": 300,
+   "precio_lista": 300,
    "descripcion": "Remolque metálico blanco con tres canales para motos y guardabarros.",
    "detalles": [
     "3 canales"

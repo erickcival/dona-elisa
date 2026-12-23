@@ -5,7 +5,8 @@ Lee el bloque ```json``` del issue: {"estados": {slug: estado}, "precios": {slug
 "compradores": {slug: {"t": milisegundos, "c": "texto cifrado"}}} y actualiza estado.json, precios.json y
 compradores.json. Los compradores llegan cifrados desde el teléfono (AES-GCM): el robot no puede leerlos,
 solo guarda el más reciente de cada artículo. Escribe un resumen en $RESUMEN para comentarlo en el issue.
-También agrega artículos: {"nuevo": {id, titulo, categoria, precio, descripcion, detalles, unidades}} más las
+También cambia textos y orden de fotos: {"fichas": {slug: {descripcion, detalles, fotos}}} → fichas.json.
+Y agrega artículos: {"nuevo": {id, titulo, categoria, precio, descripcion, detalles, unidades}} más las
 fotos adjuntas en el issue; quedan en nuevos.json + img/ y se rehace la página.
 Nunca ejecuta nada del texto del issue: solo lo parsea como JSON y valida cada valor.
 """
@@ -81,6 +82,30 @@ for slug, r in (cambios.get("compradores") or {}).items():
 if n_comp:
     hechos.append(f"- Compradores actualizados en {n_comp} artículo(s) (cifrados 🔒)")
 
+corto = lambda v, m: " ".join(str(v or "").split())[:m]
+fichas = json.loads(Path("fichas.json").read_text()) if Path("fichas.json").exists() else {}
+n_fichas = 0
+for slug, f in (cambios.get("fichas") or {}).items():
+    if slug not in cat:
+        avisos.append(f"- `{slug}`: ese artículo no existe"); continue
+    t, ok = cat[slug]["titulo"], {}
+    if not isinstance(f, dict):
+        avisos.append(f"- {t}: datos no válidos"); continue
+    if isinstance(f.get("descripcion"), str):
+        ok["descripcion"] = corto(f["descripcion"], 700)
+    if isinstance(f.get("detalles"), list):
+        ok["detalles"] = [d for d in (corto(x, 120) for x in f["detalles"][:10]) if d]
+    if "fotos" in f:   # solo se acepta reordenar las fotos que el artículo ya tiene
+        if isinstance(f["fotos"], list) and all(isinstance(x, str) for x in f["fotos"]) and sorted(f["fotos"]) == sorted(cat[slug]["_img"]):
+            ok["fotos"] = f["fotos"]
+        else:
+            avisos.append(f"- {t}: las fotos cambiaron mientras editabas; vuelve a ordenarlas")
+    if not ok:
+        continue
+    fichas.setdefault(slug, {}).update(ok)
+    n_fichas += 1
+    hechos.append(f"- {t}: " + " y ".join(n for k, n in (("descripcion", "descripción"), ("detalles", "detalles"), ("fotos", "orden de fotos")) if k in ok))
+
 MAX_FOTOS = 10
 
 
@@ -110,7 +135,6 @@ def bajar_fotos(texto):
 
 def agregar(n):
     """Valida la ficha, guarda las fotos y publica. Devuelve el título, o None si no se agregó."""
-    corto = lambda v, m: " ".join(str(v or "").split())[:m]
     if not isinstance(n, dict):
         avisos.append("- Artículo nuevo: datos no válidos"); return
     titulo = corto(n.get("titulo"), 90)
@@ -151,7 +175,7 @@ def agregar(n):
            "detalles": [d for d in (corto(x, 120) for x in detalles[:10]) if d], "_img": fotos}
     if unidades > 1:
         art.update(por_unidad=True, unidades=unidades)
-    build.agregar_articulo(".", art)
+    build.rehacer_paginas(".", art)
     cfg = json.loads(Path("catalogo.json").read_text())["config"]
     hechos.append(f"- Artículo nuevo: **{titulo}** ({fmt(precio) if precio else 'precio a consultar'}, {len(fotos)} foto(s)) → {cfg['url']}a/{slug}/")
     if fallas:
@@ -162,6 +186,11 @@ est["estados"] = dict(sorted(est["estados"].items()))
 Path("estado.json").write_text(json.dumps(est, ensure_ascii=False, indent=2) + "\n")
 Path("precios.json").write_text(json.dumps(dict(sorted(precios.items())), ensure_ascii=False, indent=2) + "\n")
 Path("compradores.json").write_text(json.dumps(dict(sorted(comp.items())), indent=1) + "\n")
+
+if n_fichas:
+    Path("fichas.json").write_text(json.dumps(dict(sorted(fichas.items())), ensure_ascii=False, indent=1) + "\n")
+    import build
+    build.rehacer_paginas(".")
 
 if cambios.get("nuevo"):   # después de guardar estados y precios, porque la página se rehace con ellos
     agregar(cambios["nuevo"])

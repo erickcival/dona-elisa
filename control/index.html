@@ -50,6 +50,14 @@ ul.lista{list-style:none;margin:12px 0;padding:0;display:flex;flex-direction:col
 .precio{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin:0 12px 10px;font-size:14px;color:var(--muted)}
 .precio input{padding:8px 10px}
 .mas{font:inherit;font-size:13px;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:6px 0}
+.mas.edit{display:block;margin:-6px 12px 8px;padding:8px 0;text-align:left}
+.orden{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.orden li{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0;position:relative}
+.orden img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.orden .num{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.7);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px}
+.orden .bts{display:grid;grid-template-columns:1fr 1fr 1fr}
+.orden .bts button{font:inherit;font-size:17px;min-height:44px;border:0;background:none;color:var(--ink);cursor:pointer}
+.orden .bts button:disabled{opacity:.25;cursor:default}
 .det{border-top:1px solid var(--line);padding:12px;display:grid;gap:10px}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 label.campo{display:grid;gap:3px;font-size:12px;color:var(--muted)}
@@ -105,7 +113,7 @@ select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid
 
   let CATS = [], CAT = [], EST = {}, PRE = {};                 // lo publicado
   let PEND = lee(K_PEND, { estados: {}, precios: {}, compradores: {}, enviado: 0 });   // cambios por guardar
-  PEND.compradores = PEND.compradores || {};
+  PEND.compradores = PEND.compradores || {}; PEND.fichas = PEND.fichas || {};   // fichas: textos y orden de fotos
   let COMP = lee(K_COMP, {});                       // compradores (copia local, descifrada)
   let COMP_T = lee(K_COMPT, {});                    // cuándo se editó cada lista de compradores
   let CLAVE = null;                                 // clave AES del link especial: sin ella, compradores solo locales
@@ -158,7 +166,10 @@ select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid
   const pubPrecio = (a) => (PRE[a.slug] != null ? PRE[a.slug] : a.precio_lista ?? a.precio);
   const estadoDe = (k) => PEND.estados[k] || pubEstado(k);
   const precioDe = (a) => (a.slug in PEND.precios ? PEND.precios[a.slug] ?? a.precio_lista : pubPrecio(a));
-  const nPend = () => Object.keys(PEND.estados).length + Object.keys(PEND.precios).length + Object.keys(PEND.compradores).length;
+  const igual = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+  const pubFicha = (a) => ({ descripcion: a.descripcion || "", detalles: a.detalles || [], fotos: a._img || [] });
+  const fichaDe = (a) => ({ ...pubFicha(a), ...PEND.fichas[a.slug] });   // lo publicado + lo que falta guardar
+  const nPend = () => Object.keys(PEND.estados).length + Object.keys(PEND.precios).length + Object.keys(PEND.compradores).length + Object.keys(PEND.fichas).length;
 
   function toast(msg, err) {
     const t = $("#toast"); t.textContent = msg; t.className = "toast" + (err ? " err" : ""); t.hidden = false;
@@ -181,6 +192,11 @@ select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid
     for (const [k, p] of Object.entries(PEND.precios)) {
       const a = CAT.find((x) => x.slug === k);
       if (!a || +pubPrecio(a) === +(p ?? a.precio_lista)) delete PEND.precios[k];
+    }
+    for (const [k, f] of Object.entries(PEND.fichas)) {
+      const a = CAT.find((x) => x.slug === k);
+      if (a) for (const c of Object.keys(f)) if (igual(f[c], pubFicha(a)[c])) delete f[c];
+      if (!a || !Object.keys(f).length) delete PEND.fichas[k];
     }
     if (!nPend()) PEND.enviado = 0;
     guarda(K_PEND, PEND);
@@ -227,11 +243,12 @@ select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid
     pintarBarra();
   }
 
-  const esPend = (k) => k in PEND.estados || k in PEND.precios || k in PEND.compradores;
+  const esPend = (k) => k in PEND.estados || k in PEND.precios || k in PEND.compradores || k in PEND.fichas;
 
   function fila(a) {
     const e = estadoDe(a.slug), p = precioDe(a);
-    const img = a._img && a._img.length ? `<img src="${SITIO}img/${a._img[0]}-t.jpg" alt="" loading="lazy">` : `<div class="ph"></div>`;
+    const fs = fichaDe(a).fotos;
+    const img = fs.length ? `<img src="${SITIO}img/${fs[0]}-t.jpg" alt="" loading="lazy">` : `<div class="ph"></div>`;
     const vs = COMP[a.slug] || [];
     const quien = vs.length ? " · " + vs.map((v) => esc(v.comprador || "sin nombre")).join(", ") : "";
     const cu = a.por_unidad && a.unidades > 1 ? " c/u" : "";
@@ -242,6 +259,7 @@ select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid
       <div class="seg" role="group" aria-label="Estado">${ESTADOS.map(([k, t]) => `<button type="button" class="${k}" data-e="${k}" aria-pressed="${e === k}">${t}</button>`).join("")}</div>
       <div class="precio"><span>Precio${cu}</span><input type="number" inputmode="numeric" min="1" data-precio value="${p ?? ""}" placeholder="a consultar">
         <button type="button" class="mas" data-mas>${abierto === a.slug ? "Cerrar" : vs.length ? "Comprador ▾" : "+ Comprador"}</button></div>
+      <button type="button" class="mas edit" data-edit>✏️ Editar descripción${fs.length > 1 ? " y orden de fotos" : ""}</button>
       ${abierto === a.slug ? detalle(a) : ""}
     </li>`;
   }
@@ -305,6 +323,7 @@ select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid
       guarda(K_PEND, PEND); pintar();
     };
     li.querySelector("[data-mas]").onclick = () => { abierto = abierto === slug ? null : slug; pintar(); };
+    li.querySelector("[data-edit]").onclick = () => formFicha(a, fichaDe(a));
     const g = li.querySelector("[data-gcomp]");
     if (g) g.onclick = async () => {
       await guardarComp(slug, leerForms(li)); abierto = null; pintar();
@@ -319,6 +338,42 @@ select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid
     }));
   }
 
+  // ---------- editar textos y orden de fotos ----------
+  function formFicha(a, v) {
+    const d = $("#dlg"), fotos = [...v.fotos];
+    const lineas = (t) => t.replace(/`/g, "'").split("\n").map((x) => x.split(/\s+/).filter(Boolean).join(" ")).filter(Boolean);
+    d.innerHTML = `<h2>${esc(a.titulo)}</h2><form class="fnuevo" id="fe" novalidate>
+      <label class="campo">Descripción<textarea name="descripcion" rows="5" maxlength="700" placeholder="Material, color, estado…">${esc(v.descripcion)}</textarea></label>
+      <label class="campo">Medidas y detalles (uno por línea, hasta 10)<textarea name="detalles" rows="4" maxlength="800" placeholder="Medidas: 90 × 60 cm">${esc(v.detalles.join("\n"))}</textarea></label>
+      ${fotos.length > 1 ? `<div><p class="nota" style="margin:0 0 6px">Orden de las fotos. La primera es la portada: usa ◀ ▶ para mover y ★ para ponerla de portada.</p><ul class="orden" id="fo"></ul></div>` : ""}
+      <div class="acc"><button type="button" class="b" id="fe-x">Cancelar</button><button class="b azul">Listo</button></div></form>`;
+    const pintaFotos = (foco) => {
+      const u = $("#fo"); if (!u) return;
+      u.innerHTML = fotos.map((n, i) => `<li><img src="${SITIO}img/${esc(n)}-t.jpg" alt="Foto ${i + 1}"><span class="num">${i ? i + 1 : "Portada"}</span><div class="bts">
+        <button type="button" data-m="-1" data-i="${i}" ${i ? "" : "disabled"} aria-label="Mover foto ${i + 1} antes">◀</button>
+        <button type="button" data-m="0" data-i="${i}" ${i ? "" : "disabled"} aria-label="Poner foto ${i + 1} de portada">★</button>
+        <button type="button" data-m="1" data-i="${i}" ${i < fotos.length - 1 ? "" : "disabled"} aria-label="Mover foto ${i + 1} después">▶</button></div></li>`).join("");
+      u.querySelectorAll("button").forEach((b) => (b.onclick = () => {
+        const i = +b.dataset.i, m = +b.dataset.m, a2 = m ? i + m : 0;
+        fotos.splice(a2, 0, fotos.splice(i, 1)[0]); pintaFotos([a2, m]);
+      }));
+      if (foco) { const b = u.querySelector(`[data-i="${foco[0]}"][data-m="${foco[1]}"]:not(:disabled)`) || u.querySelector(`[data-i="${foco[0]}"]:not(:disabled)`); if (b) b.focus(); }
+    };
+    pintaFotos();
+    if (!d.open) d.showModal();
+    d.scrollTop = 0; d.onclick = null;
+    $("#fe-x").onclick = () => d.close();
+    $("#fe").onsubmit = (ev) => {
+      ev.preventDefault();
+      const e = ev.target.elements, pub = pubFicha(a), f = {};
+      const n = { descripcion: lineas(e.descripcion.value).join(" "), detalles: lineas(e.detalles.value).map((x) => x.slice(0, 120).trim()).slice(0, 10), fotos };
+      for (const k of Object.keys(n)) if (!igual(n[k], pub[k])) f[k] = n[k];   // solo viaja lo que cambió
+      if (Object.keys(f).length) PEND.fichas[a.slug] = f; else delete PEND.fichas[a.slug];
+      guarda(K_PEND, PEND); d.close(); pintar();
+      if (Object.keys(f).length) toast("✓ Listo. Toca «Guardar en GitHub» para publicarlo.");
+    };
+  }
+
   // ---------- guardar en GitHub ----------
   function pintarBarra() {
     const n = nPend(), b = $("#barra");
@@ -327,21 +382,32 @@ select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid
     b.innerHTML = `<div class="wrap"><button class="b azul" id="g">Guardar ${n} ${n === 1 ? "cambio" : "cambios"} en GitHub</button><button class="b" id="d">Descartar</button></div>
       ${PEND.enviado ? `<div class="wrap espera">⏳ Esperando que GitHub lo aplique… (si no tocaste “Create”/“Submit” en GitHub, vuelve a guardar)</div>` : ""}`;
     $("#g").onclick = enviar;
-    $("#d").onclick = () => { if (confirm("¿Descartar los cambios sin guardar?")) { PEND = { estados: {}, precios: {}, compradores: {}, enviado: 0 }; guarda(K_PEND, PEND); pintar(); } };
+    $("#d").onclick = () => { if (confirm("¿Descartar los cambios sin guardar?")) { PEND = { estados: {}, precios: {}, compradores: {}, fichas: {}, enviado: 0 }; guarda(K_PEND, PEND); pintar(); } };
   }
 
   function enviar() {
     const t = (k) => (CAT.find((x) => x.slug === k) || { titulo: k }).titulo;
-    const lineas = [
-      ...Object.entries(PEND.estados).map(([k, e]) => `- ${t(k)} → **${nombreE(e)}**`),
-      ...Object.entries(PEND.precios).map(([k, p]) => `- ${t(k)} → precio **${p == null ? "original" : fmt(p)}**`),
-      ...Object.keys(PEND.compradores).map((k) => `- ${t(k)} → **comprador** actualizado 🔒`),
+    const NF = { descripcion: "descripción", detalles: "detalles", fotos: "orden de fotos" };
+    const todos = [
+      ...Object.entries(PEND.estados).map(([k, e]) => ["estados", k, `- ${t(k)} → **${nombreE(e)}**`]),
+      ...Object.entries(PEND.precios).map(([k, p]) => ["precios", k, `- ${t(k)} → precio **${p == null ? "original" : fmt(p)}**`]),
+      ...Object.keys(PEND.compradores).map((k) => ["compradores", k, `- ${t(k)} → **comprador** actualizado 🔒`]),
+      ...Object.entries(PEND.fichas).map(([k, f]) => ["fichas", k, `- ${t(k)} → **${Object.keys(f).map((x) => NF[x]).join(", ")}**`]),
     ];
-    const datos = { estados: PEND.estados, precios: PEND.precios, compradores: PEND.compradores };
-    const resumen = lineas.map((l) => l.replace(/\*\*/g, "").replace(/^- /, "")).slice(0, 3).join(", ");
-    const titulo = `[control] ${resumen}${lineas.length > 3 ? ` y ${lineas.length - 3} más` : ""}`.slice(0, 200);
-    const cuerpo = `Cambios desde el centro de control:\n\n${lineas.join("\n")}\n\n👉 Solo toca el botón verde **Create** / **Submit new issue**. El robot lo aplica en ~1 minuto.\n\n\`\`\`json\n${JSON.stringify(datos)}\n\`\`\`\n`;
-    const url = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(titulo)}&body=${encodeURIComponent(cuerpo)}`;
+    const armar = (lote) => {
+      const lineas = lote.map((x) => x[2]), datos = {};
+      for (const [tipo, k] of lote) (datos[tipo] = datos[tipo] || {})[k] = PEND[tipo][k];
+      const resumen = lineas.map((l) => l.replace(/\*\*/g, "").replace(/^- /, "")).slice(0, 3).join(", ");
+      const titulo = `[control] ${resumen}${lineas.length > 3 ? ` y ${lineas.length - 3} más` : ""}`.slice(0, 200);
+      const json = JSON.stringify(datos).replace(/`/g, "'");
+      const cuerpo = `Cambios desde el centro de control:\n\n${lineas.join("\n")}\n\n👉 Solo toca el botón verde **Create** / **Submit new issue**. El robot lo aplica en ~1 minuto.\n\n\`\`\`json\n${json}\n\`\`\`\n`;
+      return `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(titulo)}&body=${encodeURIComponent(cuerpo)}`;
+    };
+    // GitHub no acepta links larguísimos: si no cabe todo, se manda por partes
+    let lote = [];
+    for (const x of todos) if (!lote.length || armar([...lote, x]).length <= 7000) lote.push(x);
+    const url = armar(lote), quedan = todos.length - lote.length;
+    PEND.lote = lote.map(([tipo, k]) => [tipo, k]);
     PEND.enviado = Date.now(); guarda(K_PEND, PEND);
     window.open(url, "_blank", "noopener");
     const d = $("#dlg");
@@ -349,6 +415,7 @@ select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid
       <li>Se abrió GitHub con tus cambios ya escritos.</li>
       <li>Toca el botón verde <b>Create</b> (o <b>Submit new issue</b>).</li>
       <li>Regresa aquí: en ~1 minuto te aviso que quedó aplicado.</li></ol>
+      ${quedan ? `<p class="nota"><b>Son muchos cambios y van por partes.</b> En esta van ${lote.length}; cuando se apliquen, toca “Guardar” otra vez para mandar ${quedan === 1 ? "el que falta" : `los ${quedan} que faltan`}.</p>` : ""}
       <p class="nota">Si no se abrió o te pide iniciar sesión, entra a GitHub con tu cuenta y vuelve a tocar “Guardar”.</p>
       <div class="acc"><a class="b" href="${url}" target="_blank" rel="noopener">Abrir GitHub otra vez</a><button class="b prim" id="ok">Entendido</button></div>`;
     d.showModal(); $("#ok").onclick = () => d.close();
@@ -361,7 +428,9 @@ select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid
     sondeo = setInterval(async () => {
       if (!PEND.enviado) return clearInterval(sondeo);
       try { await cargar(); } catch (e) { return; }
-      if (!nPend()) { clearInterval(sondeo); pintar(); toast("✓ Cambios aplicados en la página. El PDF se actualiza en ~1 minuto más."); }
+      const faltan = (PEND.lote || []).some(([tipo, k]) => k in (PEND[tipo] || {}));
+      if (nPend() && !faltan) { clearInterval(sondeo); PEND.enviado = 0; guarda(K_PEND, PEND); pintar(); toast(`✓ Primera parte aplicada. Toca “Guardar” para mandar lo que falta.`); }
+      else if (!nPend()) { clearInterval(sondeo); pintar(); toast("✓ Cambios aplicados en la página. El PDF se actualiza en ~1 minuto más."); }
       else if (Date.now() - inicio > 6 * 60e3) { clearInterval(sondeo); PEND.enviado = 0; guarda(K_PEND, PEND); pintar(); toast("No vi los cambios aplicados. ¿Tocaste “Create” en GitHub? Vuelve a guardar.", true); }
     }, 12000);
   }

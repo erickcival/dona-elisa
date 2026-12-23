@@ -159,6 +159,25 @@ def leer_nuevos(sitio):
     return json.loads(f.read_text())["articulos"] if f.exists() else []
 
 
+def leer_fichas(sitio):
+    """sitio/fichas.json: textos y orden de fotos cambiados desde el centro de control. Ganan sobre articulos.json.
+    {slug: {"descripcion": str, "detalles": [str], "fotos": [nombres en orden]}}, solo con lo que se cambió."""
+    f = sitio / "fichas.json"
+    return json.loads(f.read_text()) if f.exists() else {}
+
+
+def aplicar_fichas(items, fichas):
+    """Va después de procesar_fotos, porque ordena a["_img"]."""
+    for a in items:
+        f = fichas.get(a["slug"]) or {}
+        for k in ("descripcion", "detalles"):
+            if k in f:
+                a[k] = f[k]
+        if f.get("fotos"):   # las que ya no existen se ignoran; las nuevas van al final
+            orden = [n for n in f["fotos"] if n in a["_img"]]
+            a["_img"] = orden + [n for n in a["_img"] if n not in orden]
+
+
 def leer_estado(sitio):
     f = sitio / "estado.json"
     return json.loads(f.read_text()) if f.exists() else {"estados": {}}
@@ -242,8 +261,16 @@ header.hero{padding:40px 0 20px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;padding:20px 0 40px}
 footer{padding-bottom:96px!important}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;position:relative}
-.card a.foto{aspect-ratio:4/3;background:var(--line);display:block;overflow:hidden}
-.card a.foto img{width:100%;height:100%;object-fit:cover}
+.card .foto{aspect-ratio:4/3;background:var(--line);display:block;overflow:hidden;position:relative}
+.card .foto img{width:100%;height:100%;object-fit:cover}
+.pista{display:flex;height:100%;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
+.pista::-webkit-scrollbar{display:none}
+.pista a{flex:none;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
+.cv{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:56px;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center}
+.cv.ant{left:0}.cv.sig{right:0}
+.cv span{width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:20px;line-height:29px;text-align:center}
+.cv:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.cn{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;pointer-events:none}
 .card .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
 .card h2{font-size:19px;line-height:1.2;margin:0}
 .card h2 a{text-decoration:none}
@@ -252,9 +279,9 @@ footer{padding-bottom:96px!important}
 .cat{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:600;border-radius:10px;padding:11px 14px;background:var(--wa);color:#fff;border:0;font-size:15px;margin-top:auto}
 .btn[aria-disabled=true]{background:var(--line);color:var(--muted);pointer-events:none}
-.sello{position:absolute;top:12px;left:12px;background:var(--sold);color:#fff;font-weight:800;letter-spacing:.1em;font-size:13px;padding:5px 10px;border-radius:6px;transform:rotate(-4deg)}
+.sello{position:absolute;z-index:1;pointer-events:none;top:12px;left:12px;background:var(--sold);color:#fff;font-weight:800;letter-spacing:.1em;font-size:13px;padding:5px 10px;border-radius:6px;transform:rotate(-4deg)}
 .sello.apartado{background:#b8860b}
-.card.vendido a.foto img{filter:grayscale(1) opacity(.6)}
+.card.vendido .foto img{filter:grayscale(1) opacity(.6)}
 [hidden]{display:none!important}
 .aviso{background:var(--line);border-radius:10px;padding:10px 12px;font-weight:600;margin:0 0 10px}
 .sinfoto{display:grid;place-items:center;height:100%;color:var(--muted);font-size:14px}
@@ -423,16 +450,31 @@ def clave_busqueda(a):
     return " ".join("".join(c for c in t if unicodedata.category(c) != "Mn").split())
 
 
+def foto_tarjeta(a, primera):
+    """Foto de la tarjeta de la portada; con 2 o más fotos es un carrusel (deslizar o flechas)."""
+    href, t, fotos = f"a/{a['slug']}/", esc(a["titulo"]), a["_img"]
+    lazy = "" if primera else " loading=lazy"
+    if not fotos:
+        return f'<a class="foto" href="{href}"><div class="sinfoto">Foto próximamente</div></a>'
+    if len(fotos) == 1:
+        return f'<a class="foto" href="{href}"><img src="img/{fotos[0]}-t.jpg" alt="{t}"{lazy}></a>'
+    # de la segunda en adelante se bajan solo si la persona toca o se acerca al carrusel (data-src)
+    laminas = f'<a href="{href}"><img src="img/{fotos[0]}-t.jpg" alt="{t}"{lazy}></a>' + "".join(
+        f'<a href="{href}" tabindex="-1"><img data-src="img/{n}-t.jpg" alt="{t}, foto {i}"></a>' for i, n in enumerate(fotos[1:], 2))
+    return (f'<div class="foto carr"><div class="pista">{laminas}</div>'
+            f'<button type="button" class="cv ant" aria-label="Foto anterior de {t}" hidden><span aria-hidden="true">‹</span></button>'
+            f'<button type="button" class="cv sig" aria-label="Foto siguiente de {t}"><span aria-hidden="true">›</span></button>'
+            f'<span class="cn" aria-hidden="true">1/{len(fotos)}</span></div>')
+
+
 def pagina_inicio(cfg, items):
     cats = [c for c in CAT_ORDEN if any(a["categoria"] == c for a in items)]
     disp = sum(a.get("estado") in ("disponible", "apartado") for a in items)
     portada = next((a for a in items if a["_img"]), None)
     cards = []
     for k, a in enumerate(items):
-        foto = (f'<img src="img/{a["_img"][0]}-t.jpg" alt="{esc(a["titulo"])}"{" loading=lazy" if k > 3 else ""}>'
-                if a["_img"] else '<div class="sinfoto">Foto próximamente</div>')
         cards.append(f"""<article class="card {esc(a.get('estado',''))}" data-cat="{esc(a['categoria'])}" data-slug="{esc(a['slug'])}" data-q="{esc(clave_busqueda(a))}" data-ord="{(CAT_ORDEN.index(a['categoria']) if a['categoria'] in CAT_ORDEN else 99) * 1000 + k}"{" hidden" if a.get("estado") == "pausado" else ""}>
-{sello(a)}<a class="foto" href="a/{a['slug']}/">{foto}</a>
+{sello(a)}{foto_tarjeta(a, k <= 3)}
 <div class="body"><span class="cat">{esc(a['categoria'])}</span>
 <h2><a href="a/{a['slug']}/">{esc(a['titulo'])}</a></h2><div>{precio_html(cfg, a)}</div>{acciones(cfg, a)}</div></article>""")
     botones = '<button aria-pressed="true" data-f="*">Todo</button>' + "".join(
@@ -457,6 +499,14 @@ g.querySelectorAll('.card').forEach(c=>{{const ok=(f==='*'||c.dataset.cat===f)&&
 if(ok&&!c.hidden&&!(ov.checked&&c.classList.contains('vendido')))n++}});qx.hidden=!q.value;sr.hidden=n>0}};
 bs.forEach(b=>b.onclick=()=>{{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));filtra()}});
 q.oninput=filtra;qx.onclick=()=>{{q.value='';filtra();q.focus()}};
+document.querySelectorAll('.carr').forEach(c=>{{const p=c.querySelector('.pista'),[an,si]=c.querySelectorAll('.cv'),cn=c.querySelector('.cn'),n=p.children.length;
+const trae=()=>c.querySelectorAll('img[data-src]').forEach(i=>{{i.src=i.dataset.src;i.removeAttribute('data-src')}});
+const pos=()=>Math.max(0,Math.min(n-1,Math.round(p.scrollLeft/(p.clientWidth||1))));
+const pinta=()=>{{const i=pos();cn.textContent=(i+1)+'/'+n;an.hidden=i===0;si.hidden=i===n-1}};
+const ir=d=>{{trae();p.scrollTo({{left:(pos()+d)*p.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}})}};
+an.onclick=()=>ir(-1);si.onclick=()=>ir(1);
+['pointerenter','touchstart','focusin'].forEach(e=>c.addEventListener(e,trae,{{passive:true}}));
+p.addEventListener('scroll',()=>{{trae();pinta()}},{{passive:true}})}});
 window.FILTRO_ACTIVO=()=>document.querySelector('.filtros [aria-pressed=true]');
 const ov=document.getElementById('ov');try{{ov.checked=localStorage.getItem('ov')==='1'}}catch(e){{}}
 const ap=()=>{{g.classList.toggle('ocultar-vendidos',ov.checked);try{{localStorage.setItem('ov',ov.checked?'1':'0')}}catch(e){{}}}};ov.onchange=()=>{{ap();filtra()}};ap();
@@ -628,17 +678,21 @@ def escribir_paginas(cfg, items):
         (d / "index.html").write_text(pagina_articulo(cfg, a))
 
 
-def agregar_articulo(sitio, art):
-    """Lo llama control_robot.py: suma un artículo ya validado (con sus fotos en img/) y rehace la página."""
+def rehacer_paginas(sitio, art=None):
+    """Lo llama control_robot.py: rehace la página con fichas, precios y estados actuales.
+    art: artículo nuevo ya validado (con sus fotos en img/) que se suma al catálogo."""
     global SITIO, IMG
     SITIO = Path(sitio).resolve()
     IMG = SITIO / "img"
-    nuevos = leer_nuevos(SITIO) + [art]
-    (SITIO / "nuevos.json").write_text(json.dumps({"articulos": nuevos}, ensure_ascii=False, indent=1) + "\n")
     cat = json.loads((SITIO / "catalogo.json").read_text())
-    cfg, items = cat["config"], cat["articulos"] + [{**art, "precio_lista": art["precio"]}]
+    cfg, items = cat["config"], cat["articulos"]
+    if art:
+        nuevos = leer_nuevos(SITIO) + [art]
+        (SITIO / "nuevos.json").write_text(json.dumps({"articulos": nuevos}, ensure_ascii=False, indent=1) + "\n")
+        items.append({**art, "precio_lista": art["precio"]})
     for a in items:
         a["precio"] = a.get("precio_lista", a.get("precio"))
+    aplicar_fichas(items, leer_fichas(SITIO))
     aplicar_precios(items, leer_precios(SITIO))
     aplicar_estado(items, leer_estado(SITIO))
     escribir_datos(cfg, items)
@@ -703,6 +757,10 @@ def main():
     aplicar_precios(items, precios)
     aplicar_estado(items, est)
     procesar_fotos(items)
+    fichas = leer_fichas(SITIO)
+    for s_ in set(fichas) - {a["slug"] for a in items}:
+        avisos.append(f"fichas.json menciona un artículo que ya no existe: {s_}")
+    aplicar_fichas(items, fichas)
     (SITIO / "estilo.css").write_text(CSS)
     (SITIO / ".nojekyll").write_text("")
     escribir_datos(cfg, items)

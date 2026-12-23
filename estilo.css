@@ -24,8 +24,16 @@ header.hero{padding:40px 0 20px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;padding:20px 0 40px}
 footer{padding-bottom:96px!important}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;position:relative}
-.card a.foto{aspect-ratio:4/3;background:var(--line);display:block;overflow:hidden}
-.card a.foto img{width:100%;height:100%;object-fit:cover}
+.card .foto{aspect-ratio:4/3;background:var(--line);display:block;overflow:hidden;position:relative}
+.card .foto img{width:100%;height:100%;object-fit:cover}
+.pista{display:flex;height:100%;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
+.pista::-webkit-scrollbar{display:none}
+.pista a{flex:none;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
+.cv{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:56px;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center}
+.cv.ant{left:0}.cv.sig{right:0}
+.cv span{width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:20px;line-height:29px;text-align:center}
+.cv:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.cn{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;pointer-events:none}
 .card .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
 .card h2{font-size:19px;line-height:1.2;margin:0}
 .card h2 a{text-decoration:none}
@@ -34,9 +42,9 @@ footer{padding-bottom:96px!important}
 .cat{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:600;border-radius:10px;padding:11px 14px;background:var(--wa);color:#fff;border:0;font-size:15px;margin-top:auto}
 .btn[aria-disabled=true]{background:var(--line);color:var(--muted);pointer-events:none}
-.sello{position:absolute;top:12px;left:12px;background:var(--sold);color:#fff;font-weight:800;letter-spacing:.1em;font-size:13px;padding:5px 10px;border-radius:6px;transform:rotate(-4deg)}
+.sello{position:absolute;z-index:1;pointer-events:none;top:12px;left:12px;background:var(--sold);color:#fff;font-weight:800;letter-spacing:.1em;font-size:13px;padding:5px 10px;border-radius:6px;transform:rotate(-4deg)}
 .sello.apartado{background:#b8860b}
-.card.vendido a.foto img{filter:grayscale(1) opacity(.6)}
+.card.vendido .foto img{filter:grayscale(1) opacity(.6)}
 [hidden]{display:none!important}
 .aviso{background:var(--line);border-radius:10px;padding:10px 12px;font-weight:600;margin:0 0 10px}
 .sinfoto{display:grid;place-items:center;height:100%;color:var(--muted);font-size:14px}
